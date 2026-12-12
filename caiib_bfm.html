@@ -1,0 +1,795 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CAIIB BFM - Banking</title>
+    <link rel="stylesheet" href="index.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous">
+    <style>
+        .topic-section {
+            margin-bottom: 24px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid #ccc;
+        }
+
+        .topic-section:has(+ hr),
+        .topic-section:last-of-type {
+            border-bottom: none;
+        }
+
+        .topic-section h4 {
+            margin-bottom: 8px;
+        }
+
+        .formula-box {
+            background-color: rgba(0, 0, 0, 0.04);
+            border-left: 3px solid #999;
+            padding: 8px 12px;
+            margin: 8px 0;
+            border-radius: 4px;
+            overflow-x: auto;
+        }
+
+        .note {
+            color: #444;
+            font-size: 0.95rem;
+            margin-top: 4px;
+        }
+    </style>
+    <script src="index.js" defer></script>
+    <script src="nav.js" defer></script>
+    <script src="footer.js" defer></script>
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous" defer></script>
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous"
+        defer></script>
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            if (typeof renderMathInElement === "function") {
+                renderMathInElement(document.body, {
+                    delimiters: [
+                        { left: "$$", right: "$$", display: true },
+                        { left: "$", right: "$", display: false }
+                    ],
+                    strict: false
+                });
+            }
+        });
+    </script>
+</head>
+
+<body>
+    <header>
+        <h1>Basic General Content</h1>
+    </header>
+
+    <main>
+        <h2 align="center">CAIIB BFM</h2>
+
+        <h4>Content</h4>
+        <ol>
+            <li><a href="#module-A">Module A : International Banking</a></li>
+            <li><a href="#module-B">Module B : Risk Management</a></li>
+            <li><a href="#module-C">Module C : Treasury Management</a></li>
+            <li><a href="#module-D">Module D : Balance Sheet Management</a></li>
+        </ol>
+
+        <hr>
+        <h4 id="module-A"><u>Module A : International Banking</u></h4>
+        <section class="topic-section">
+            <h4>1. TT Buying &amp; TT Selling Rates (with Exchange Margin)</h4>
+            <p><strong>TT Buying Rate</strong> (used for inward remittances when the bank buys foreign currency):</p>
+            <div class="formula-box">
+                $$\text{TT Buying Rate} = \text{Interbank Buying (Bid) Rate} - \text{Exchange Margin}$$
+            </div>
+            <p><strong>TT Selling Rate</strong> (used for outward remittances when the bank sells foreign currency):</p>
+            <div class="formula-box">
+                $$\text{TT Selling Rate} = \text{Interbank Selling (Ask) Rate} + \text{Exchange Margin}$$
+            </div>
+        </section>
+
+        <section class="topic-section">
+            <h4>2. Cross Currency Rates</h4>
+            <p>Used to find the exchange rate between two currencies via a third currency (typically USD) when a direct
+                quote is unavailable.</p>
+            <p><strong>Cross Currency Selling Rate (Ask)</strong> (e.g., EUR/INR):</p>
+            <div class="formula-box">
+                $$\text{EUR/INR (Ask)} = \text{USD/INR (Ask)} \times \text{EUR/USD (Ask)}$$
+            </div>
+            <p><strong>Cross Currency Buying Rate (Bid)</strong> (e.g., GBP/INR):</p>
+            <div class="formula-box">
+                $$\text{GBP/INR (Bid)} = \text{GBP/USD (Bid)} \times \text{USD/INR (Bid)}$$
+            </div>
+        </section>
+
+        <section class="topic-section">
+            <h4>3. Forward Exchange Rates (Premium &amp; Discount)</h4>
+            <p><strong>General Formula:</strong></p>
+            <div class="formula-box">
+                $$\text{Forward Rate} = \text{Spot Rate} + \text{Forward Premium} \quad (\text{or } - \text{Forward
+                Discount})$$
+            </div>
+
+            <p><strong>With Forward Premium:</strong></p>
+            <ul>
+                <li>
+                    Forward Buying Rate (with exchange margin):
+                    <div class="formula-box">
+                        $$\text{Forward Buying Rate} = \text{Spot Buying Rate} + \text{Forward Premium} - \text{Exchange
+                        Margin}$$
+                    </div>
+                </li>
+                <li>
+                    Forward Selling Rate:
+                    <div class="formula-box">
+                        $$\text{Forward Selling Rate} = \text{Spot Selling Rate} + \text{Higher Forward Premium}$$
+                    </div>
+                </li>
+            </ul>
+
+            <p><strong>With Forward Discount:</strong></p>
+            <ul>
+                <li>
+                    Forward Buying Rate:
+                    <div class="formula-box">
+                        $$\text{Forward Buying Rate} = \text{Spot Buying Rate} - \text{Higher Forward Discount}$$
+                    </div>
+                </li>
+                <li>
+                    Forward Selling Rate:
+                    <div class="formula-box">
+                        $$\text{Forward Selling Rate} = \text{Spot Selling Rate} - \text{Lower Forward Discount}$$
+                    </div>
+                </li>
+            </ul>
+        </section>
+
+        <section class="topic-section">
+            <h4>4. Annualized Forward Premium (%)</h4>
+            <div class="formula-box">
+                $$\text{Annualized Forward Premium (\%)} = \left(\frac{\text{Forward Rate} - \text{Spot
+                Rate}}{\text{Spot Rate}}\right) \times \left(\frac{12}{n}\right) \times 100$$
+            </div>
+            <p class="note">(where $n$ is the number of months in the forward period)</p>
+        </section>
+
+        <section class="topic-section">
+            <h4>5. Exporter Gain from Forward Cover</h4>
+            <div class="formula-box">
+                Forward Proceeds $= \text{Foreign Currency Amount} \times \text{Forward Rate}$
+            </div>
+            <div class="formula-box">
+                Spot Proceeds $= \text{Foreign Currency Amount} \times \text{Spot Buying Rate}$
+            </div>
+            <div class="formula-box">
+                Additional INR Received (Gain) $= \text{Forward Proceeds} - \text{Spot Proceeds}$
+            </div>
+        </section>
+
+        <section class="topic-section">
+            <h4>6. Export Bill Discounting / Purchase (Net Proceeds)</h4>
+            <div class="formula-box">
+                INR Bill Value (Nominal Value) $= \text{Foreign Currency Bill Amount} \times \text{Buying Rate}$
+            </div>
+            <div class="formula-box">
+                Discount / Interest Charges $= \text{INR Bill Value} \times \text{Interest Rate (\%)} \times
+                \left(\frac{\text{Days}}{365}\right)$
+            </div>
+            <p><strong>Bank Commission</strong> (always calculated on the nominal INR Bill Value):</p>
+            <div class="formula-box">
+                $$\text{Commission} = \text{INR Bill Value} \times \text{Commission Rate (\%)}$$
+            </div>
+            <p><strong>Net Proceeds to Exporter:</strong></p>
+            <div class="formula-box">
+                $$\text{Net Amount} = \text{INR Bill Value} - \text{Discount (Interest)} - \text{Commission}$$
+            </div>
+        </section>
+
+        <section class="topic-section">
+            <h4>7. Forward Contract Cancellation Loss</h4>
+            <div class="formula-box">
+                Loss per Unit of Foreign Currency $= \text{Cancellation Market Selling Rate} - \text{Contracted Forward
+                Rate}$
+            </div>
+            <div class="formula-box">
+                Total Cancellation Loss $= \text{Contract Amount} \times \text{Loss per Unit}$
+            </div>
+        </section>
+
+        <section class="topic-section">
+            <h4>8. Interest Arbitrage Profit</h4>
+            <div class="formula-box">
+                Interest Rate Differential $= \text{Investment Interest Rate} - \text{Borrowing Interest Rate}$
+            </div>
+            <p><strong>Arbitrage Profit:</strong></p>
+            <div class="formula-box">
+                $$\text{Arbitrage Profit} = \text{Principal Amount} \times \text{Interest Rate Differential (\%)} \times
+                \left(\frac{\text{Days}}{365}\right)$$
+            </div>
+            <p class="note">(Use $\frac{\text{Months}}{12}$ if the period is given in months)</p>
+        </section>
+
+        <section class="topic-section">
+            <h4>9. Forex Settlement Date Rules</h4>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Settlement Type</th>
+                        <th>Rule</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>Cash / Ready</td>
+                        <td>$T$ (same day as the deal date)</td>
+                    </tr>
+                    <tr>
+                        <td>Tom (Tomorrow)</td>
+                        <td>$T + 1$ working day</td>
+                    </tr>
+                    <tr>
+                        <td>Spot</td>
+                        <td>$T + 2$ working days</td>
+                    </tr>
+                    <tr>
+                        <td>Forward</td>
+                        <td>Any future date beyond the Spot date</td>
+                    </tr>
+                </tbody>
+            </table>
+            <p class="note">(Exclude weekends and banking holidays in any of the involved countries when counting
+                working days)</p>
+        </section>
+
+        <section class="topic-section">
+            <h4>10. Import LC Exchange Rate Impact (Additional INR Liability)</h4>
+            <div class="formula-box">
+                Increase in Rate $= \text{Selling Rate on Payment Date} - \text{Rate on LC Issue Date}$
+            </div>
+            <div class="formula-box">
+                Additional INR Liability $= \text{LC Amount} \times \text{Increase in Rate}$
+            </div>
+        </section>
+
+        <section class="topic-section">
+            <h4>11. Forfaiting Discount Calculation</h4>
+            <p><strong>Discount:</strong></p>
+            <div class="formula-box">
+                $$\text{Discount} = \text{Bill Amount} \times \text{Discount Rate (\%)} \times
+                \left(\frac{\text{Days}}{360}\right)$$
+            </div>
+            <p class="note">(Uses a 360-day year when specified, or 365 days otherwise)</p>
+            <div class="formula-box">
+                Net Proceeds $= \text{Bill Amount} - \text{Discount}$
+            </div>
+        </section>
+
+        <section class="topic-section">
+            <h4>12. TCS under Liberalised Remittance Scheme (LRS)</h4>
+            <p><strong>Annual Remittance Limit:</strong> USD 250,000 per financial year without prior RBI approval.</p>
+            <p><strong>TCS Threshold &amp; Rates (effective April 1, 2026):</strong></p>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Remittance Threshold &amp; Purpose</th>
+                        <th>Applicable TCS Rate</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>Up to ₹10 lakh cumulative remittance in a financial year</td>
+                        <td>Nil</td>
+                    </tr>
+                    <tr>
+                        <td>Above ₹10 lakh for Education (self-funded) or Medical Treatment</td>
+                        <td>2% on the excess amount</td>
+                    </tr>
+                    <tr>
+                        <td>Above ₹10 lakh for Other Remittances (e.g., foreign securities investment)</td>
+                        <td>20% on the excess amount</td>
+                    </tr>
+                </tbody>
+            </table>
+            <div class="formula-box">
+                Total TCS $= \sum \left(\text{Remittance Amount Exceeding ₹10 lakh} \times \text{Applicable TCS
+                Rate}\right)$
+            </div>
+        </section>
+
+        <hr>
+        <h4 id="module-B"><u>Module B : Risk Management</u></h4>
+
+        <section class="topic-section">
+            <h4>1. Portfolio &amp; Volatility</h4>
+            <p><strong>Portfolio Expected Return:</strong></p>
+            <div class="formula-box">
+                $\text{Expected Return } (R_p) = (W_A \times R_A) + (W_B \times R_B)$
+            </div>
+            <p class="note">(where $W$ is the weightage of each investment in the total portfolio and $R$ is the
+                expected return)</p>
+
+            <p><strong>Square Root of Time Rule (Volatility):</strong></p>
+            <div class="formula-box">
+                $\text{Volatility over } t \text{ days} = \text{Daily Volatility} \times \sqrt{t}$
+            </div>
+
+            <p><strong>Rearranged for Daily Volatility:</strong></p>
+            <div class="formula-box">
+                $\text{Daily Volatility} = \frac{\text{Volatility over } t \text{ days}}{\sqrt{t}}$
+            </div>
+        </section>
+
+        <section class="topic-section">
+            <h4>2. Bond Valuation, Duration &amp; Sensitivity</h4>
+            <p><strong>Present Value (PV) of Future Cash Flows:</strong></p>
+            <div class="formula-box">
+                $\text{PV} = \frac{\text{Future Cash Flow}}{(1 + r)^t}$
+            </div>
+            <p class="note">(where $r$ is the interest rate/YTM and $t$ is the time period)</p>
+
+            <p><strong>Macaulay Duration:</strong></p>
+            <div class="formula-box">
+                $\text{Macaulay Duration} = \frac{\sum (t \times \text{PV of Cash Flow}_t)}{\text{Bond Price}}$
+            </div>
+
+            <p><strong>Modified Duration:</strong></p>
+            <div class="formula-box">
+                $\text{Modified Duration} = \frac{\text{Macaulay Duration}}{1 + \frac{y}{m}}$
+            </div>
+            <p class="note">(where $y$ is the Yield to Maturity (YTM) and $m$ is the number of interest payments per
+                year, e.g., $2$ for semi-annual)</p>
+
+            <p><strong>Bond Price Sensitivity (using Modified Duration):</strong></p>
+            <div class="formula-box">
+                $\text{Percentage Change in Price} = -\text{Modified Duration} \times \text{Change in Yield}$
+            </div>
+            <div class="formula-box">
+                $\text{Portfolio Loss} = \text{Portfolio Value} \times \text{Percentage Price Decline}$
+            </div>
+
+            <p><strong>Price Impact using Basis Point Value (BPV):</strong></p>
+            <div class="formula-box">
+                $\text{Price Impact (Loss)} = \text{BPV} \times \text{Face Value (in crores)} \times \text{Change in
+                Basis Points}$
+            </div>
+
+            <p><strong>Price Volatility of a Bond:</strong></p>
+            <div class="formula-box">
+                $\text{Change in Bond Value} = \text{BPV} \times \text{Yield Volatility (in basis points)}$
+            </div>
+            <div class="formula-box">
+                $\text{Price Volatility (\%)} = \frac{\text{Change in Bond Value}}{\text{Face Value}} \times 100$
+            </div>
+        </section>
+
+        <section class="topic-section">
+            <h4>3. Market Risk &amp; Value at Risk (VaR)</h4>
+            <p><strong>1-Day Value at Risk (VaR):</strong></p>
+            <div class="formula-box">
+                $\text{1-Day VaR} = \text{Portfolio Value} \times \text{Daily Volatility (Standard Deviation)} \times
+                Z\text{-value}$
+            </div>
+            <p class="note">(where the $Z$-value corresponds to the confidence level, such as $2.33$ for $99\%$
+                confidence)</p>
+
+            <p><strong>Vertical Disallowance (General Market Risk):</strong></p>
+            <div class="formula-box">
+                $\text{Disallowed Amount} = \text{Matched Position (within the same maturity band)} \times 5\%$
+            </div>
+        </section>
+
+        <section class="topic-section">
+            <h4>4. Capital Adequacy &amp; Risk-Weighted Assets (Basel III)</h4>
+            <p><strong>Risk-Weighted Assets (RWA) from Exposures:</strong></p>
+            <div class="formula-box">
+                $\text{Total RWA} = \sum (\text{Exposure} \times \text{Risk Weight})$
+            </div>
+
+            <p><strong>Total RWA Across Risk Categories:</strong></p>
+            <div class="formula-box">
+                $\text{Total RWA} = \text{RWA}_{\text{Credit Risk}} + \text{RWA}_{\text{Market Risk}} +
+                \text{RWA}_{\text{Operational Risk}}$
+            </div>
+
+            <p><strong>RWA from Capital (at 8% International Norm):</strong></p>
+            <div class="formula-box">
+                $\text{RWA} = \text{Capital} \times \frac{100}{8} = \text{Capital} \times 12.5$
+            </div>
+
+            <p><strong>Capital Adequacy Ratio (CRAR / CAR):</strong></p>
+            <div class="formula-box">
+                $\text{CRAR} = \frac{\text{Total Capital}}{\text{Risk-Weighted Assets}} \times 100$
+            </div>
+            <div class="formula-box">
+                $\text{Total Capital} = \text{Tier 1 Capital} + \text{Tier 2 Capital}$
+            </div>
+            <div class="formula-box">
+                $\text{Tier 1 Capital} = \text{Common Equity Tier 1 (CET1)} + \text{Additional Tier 1 (AT1)}$
+            </div>
+
+            <p><strong>Basel III Leverage Ratio:</strong></p>
+            <div class="formula-box">
+                $\text{Leverage Ratio} = \frac{\text{Tier 1 Capital}}{\text{Total Exposure}} \times 100$
+            </div>
+        </section>
+
+        <section class="topic-section">
+            <h4>5. Credit &amp; Operational Risk</h4>
+            <p><strong>Credit Risk Mitigation (Adjusted Exposure After Haircuts):</strong></p>
+            <div class="formula-box">
+                $\text{Exposure After Haircut} = \text{Current Exposure} + \text{Exposure Haircut}$
+            </div>
+            <div class="formula-box">
+                $\text{Collateral After Haircut} = \text{Collateral Value} - \text{Collateral Haircut}$
+            </div>
+            <div class="formula-box">
+                $\text{Adjusted Credit Exposure } (E^*) = \text{Exposure After Haircut} - \text{Collateral After
+                Haircut}$
+            </div>
+            <p class="note">(adjusted further for currency mismatch if applicable)</p>
+
+            <p><strong>Operational Risk Capital (Basic Indicator Approach):</strong></p>
+            <div class="formula-box">
+                $\text{Average Gross Income} = \text{Average of positive annual gross incomes over the past 3 years}$
+            </div>
+            <p class="note">(excluding years with negative or zero income from both numerator and denominator)</p>
+            <div class="formula-box">
+                $\text{Operational Risk Capital} = \text{Average Gross Income} \times \alpha$
+            </div>
+            <p class="note">(where $\alpha = 15\%$)</p>
+        </section>
+
+        <section class="topic-section">
+            <h4>6. Liquidity Ratios</h4>
+            <p><strong>Liquidity Coverage Ratio (LCR):</strong></p>
+            <div class="formula-box">
+                $\text{LCR} = \frac{\text{Stock of High-Quality Liquid Assets (HQLA)}}{\text{Total Net Cash Outflows
+                over the next 30 calendar days}} \times 100$
+            </div>
+            <p class="note">Note: HQLA is calculated after subtracting any applicable asset haircuts.</p>
+
+            <p><strong>Net Stable Funding Ratio (NSFR):</strong></p>
+            <div class="formula-box">
+                $\text{NSFR} = \frac{\text{Available Stable Funding (ASF)}}{\text{Required Stable Funding (RSF)}} \times
+                100$
+            </div>
+            <p class="note">Note: ASF is the sum of each funding source multiplied by its stability percentage.</p>
+        </section>
+
+        <hr>
+        <h4 id="module-C"><u>Module C : Treasury Management</u></h4>
+
+        <section class="topic-section">
+            <h4>1. Money Market &amp; Treasury Arbitrage</h4>
+            <p><strong>Treasury Arbitrage Profit:</strong></p>
+            <div class="formula-box">
+                $$\text{Profit} = \text{Principal} \times (R_i - R_b) \times \frac{t}{100 \times 360}$$
+            </div>
+            <p class="note">(where $R_i$ is the interest rate earned on investment, $R_b$ is the interest rate paid on
+                borrowing/deposits, $t$ is the tenure in days, and $360$ is the day-count basis used in the problem)</p>
+
+            <p><strong>Implicit Yield of a Treasury Bill (T-Bill):</strong></p>
+            <div class="formula-box">
+                $$\text{Implicit Yield (\%)} = \frac{\text{Face Value} - P}{P} \times \frac{365}{d} \times 100$$
+            </div>
+            <p class="note">(where $P$ is the purchase/issue price and $d$ is the days to maturity, assuming a 365-day
+                year)</p>
+        </section>
+
+        <section class="topic-section">
+            <h4>2. Bonds, Yield &amp; Duration</h4>
+            <p><strong>Current Yield of a Bond:</strong></p>
+            <div class="formula-box">
+                $$\text{Current Yield (\%)} = \frac{\text{Annual Coupon}}{\text{Market Price}} \times 100$$
+            </div>
+
+            <p><strong>Bond Price (Present Value Method):</strong></p>
+            <div class="formula-box">
+                $$\text{Bond Price} = \sum \frac{\text{Future Cash Flow}_t}{(1 + \text{Yield})^t}$$
+            </div>
+            <p class="note">(For example, on a 2-year bond, the Year 1 cash flow is the annual coupon, and the Year 2
+                cash flow is the annual coupon plus the principal repayment)</p>
+
+            <p><strong>Approximate Yield to Maturity (YTM):</strong></p>
+            <div class="formula-box">
+                $$\text{Approximate YTM (\%)} = \frac{C + \frac{\text{Face Value} - P}{n}}{\frac{\text{Face Value} +
+                P}{2}} \times 100$$
+            </div>
+            <p class="note">(where $C$ is the annual coupon amount, $P$ is the current market price, and $n$ is the
+                remaining years to maturity)</p>
+
+            <p><strong>Weighted Average Macaulay Duration of a Bond Portfolio:</strong></p>
+            <div class="formula-box">
+                $$\text{Portfolio Macaulay Duration} = \frac{\sum (\text{Market Value}_i \times \text{Macaulay
+                Duration}_i)}{\sum \text{Market Value}_i}$$
+            </div>
+
+            <p><strong>Modified Duration:</strong></p>
+            <div class="formula-box">
+                $$\text{Modified Duration} = \frac{\text{Macaulay Duration}}{1 + \frac{\text{Yield}}{m}}$$
+            </div>
+            <p class="note">(where $\text{Yield}$ is expressed in decimals and $m$ is the number of coupon payments per
+                year—e.g., $2$ for semi-annual)</p>
+
+            <p><strong>Bond Price Sensitivity (% Change in Bond Price):</strong></p>
+            <div class="formula-box">
+                $$\text{\% Change in Bond Price} = -\text{Modified Duration} \times \Delta \text{Yield} \times 100$$
+            </div>
+            <p class="note">(The negative sign reflects the inverse relationship between yield and bond price; $\Delta
+                \text{Yield}$ is in decimals)</p>
+
+            <p><strong>Expected Bond Portfolio Loss:</strong></p>
+            <div class="formula-box">
+                $$\text{Expected Loss} = \text{Portfolio Value} \times |\text{\% Change in Bond Price}|$$
+            </div>
+        </section>
+
+        <section class="topic-section">
+            <h4>3. Reserve Ratios &amp; Market Risk</h4>
+            <p><strong>Cash Reserve Ratio (CRR) &amp; Statutory Liquidity Ratio (SLR):</strong></p>
+            <div class="formula-box">
+                $$\text{Required CRR} = \text{NDTL} \times \text{Required CRR \%}$$
+            </div>
+            <div class="formula-box">
+                $$\text{Required SLR} = \text{NDTL} \times \text{Required SLR \%}$$
+            </div>
+            <p class="note">(Note: Both are calculated using the NDTL of the second preceding reporting fortnight, where
+                each fortnight is 14 days)</p>
+
+            <p><strong>Value at Risk (1-Day VaR):</strong></p>
+            <div class="formula-box">
+                $$\text{VaR} = V \times \sigma \times Z$$
+            </div>
+            <p class="note">(where $V$ is the portfolio value, $\sigma$ is the daily return volatility in decimals, and
+                $Z$ is the Z-score for the confidence level, such as $2.33$ for $99\%$)</p>
+        </section>
+
+        <section class="topic-section">
+            <h4>4. Forex, Swaps &amp; Options</h4>
+            <p><strong>Annualized Forward Premium &amp; Arbitrage Gain:</strong></p>
+            <div class="formula-box">
+                $$\text{Annualized Forward Premium (\%)} = \frac{\text{Forward Rate} - \text{Spot Rate}}{\text{Spot
+                Rate}} \times \frac{365}{\text{Days}} \times 100$$
+            </div>
+            <div class="formula-box">
+                $$\text{Total Foreign Return (\%)} = \text{Annualized Forward Premium (\%)} + \text{Foreign Interest
+                Rate (\%)}$$
+            </div>
+            <div class="formula-box">
+                $$\text{Arbitrage Gain (\%)} = \text{Total Foreign Return (\%)} - \text{Domestic Interest Rate (\%)}$$
+            </div>
+
+            <p><strong>Interest Rate Swap (Net Settlement):</strong></p>
+            <div class="formula-box">
+                $$\text{Interest Leg} = \text{Notional Principal} \times \text{Interest Rate} \times \frac{\text{Days in
+                Period}}{\text{Day Count Basis}}$$
+            </div>
+            <div class="formula-box">
+                $$\text{Net Settlement} = \text{Interest Received} - \text{Interest Paid}$$
+            </div>
+
+            <p><strong>Options Net Profit (Buyer):</strong></p>
+            <ul>
+                <li>
+                    <strong>Call Option:</strong>
+                    <div class="formula-box">
+                        Effective Cost = $\text{Strike Price} + \text{Premium}$
+                    </div>
+                    <div class="formula-box">
+                        $$\text{Net Profit} = \big(\text{Spot Rate at Expiry} - (\text{Strike Price} +
+                        \text{Premium})\big) \times \text{Contract Size}$$
+                    </div>
+                </li>
+                <li>
+                    <strong>Put Option:</strong>
+                    <div class="formula-box">
+                        Effective Selling Price = $\text{Strike Price} - \text{Premium}$
+                    </div>
+                    <div class="formula-box">
+                        $$\text{Net Profit} = \big((\text{Strike Price} - \text{Premium}) - \text{Market Price at
+                        Expiry}\big) \times \text{Number of Shares}$$
+                    </div>
+                </li>
+            </ul>
+        </section>
+
+        <section class="topic-section">
+            <h4>5. Banking Profitability &amp; Equity Dilution</h4>
+            <p><strong>Net Interest Income (NII) &amp; Net Interest Margin (NIM):</strong></p>
+            <div class="formula-box">
+                $$\text{NII} = \text{Interest Income} - \text{Interest Expenses}$$
+            </div>
+            <p class="note">(When repricing occurs mid-year, interest expense is calculated separately for the periods
+                before and after the rate change)</p>
+            <div class="formula-box">
+                $$\text{NIM (\%)} = \frac{\text{Net Interest Income}}{\text{Net Earning Assets}} \times 100$$
+            </div>
+
+            <p><strong>Equity Dilution (Convertible Bonds):</strong></p>
+            <div class="formula-box">
+                $$\text{New Equity Shares Issued} = \frac{\text{Outstanding Convertible Bond Amount}}{\text{Conversion
+                Price per Share}}$$
+            </div>
+            <div class="formula-box">
+                $$\text{Promoter Shareholding After Conversion (\%)} = \frac{\text{Promoter Shares}}{\text{Existing
+                Shares} + \text{New Shares}} \times 100$$
+            </div>
+        </section>
+
+        <hr>
+        <h4 id="module-D"><u>Module D : Balance Sheet Management</u></h4>
+
+        <section class="topic-section">
+            <h4>1. Profitability &amp; Interest Margins</h4>
+            <div class="formula-box">
+                Net Interest Income (NII) = $\text{Interest Income} - \text{Interest Expenses}$
+            </div>
+            <div class="formula-box">
+                Average Total Assets = $\frac{\text{Opening Total Assets} + \text{Closing Total Assets}}{2}$
+            </div>
+            <div class="formula-box">
+                Net Interest Margin (NIM) = $\frac{\text{Net Interest Income}}{\text{Average Total Assets}} \times 100$
+            </div>
+            <div class="formula-box">
+                Total Income = $\text{Interest Income} + \text{Fee Income} + \text{Treasury Income}$
+            </div>
+            <div class="formula-box">
+                Total Expenses = $\text{Interest Expenses} + \text{Staff Cost} + \text{Operating Cost}$
+            </div>
+            <div class="formula-box">
+                Profit Before Provision and Tax = $\text{Total Income} - \text{Total Expenses}$
+            </div>
+            <div class="formula-box">
+                Profit After Tax and All Items = $\text{Profit Before Provision and Tax} - \text{Provisions} -
+                \text{Tax}$
+            </div>
+            <div class="formula-box">
+                Annual Interest Expense (with Mid-Year Deposit Repricing) = $\left(\text{Deposit} \times \text{Rate}_1
+                \times \frac{\text{Months}_1}{12}\right) + \left(\text{Deposit} \times \text{Rate}_2 \times
+                \frac{\text{Months}_2}{12}\right)$
+            </div>
+        </section>
+
+        <section class="topic-section">
+            <h4>2. Capital Adequacy &amp; Leverage (Basel Norms)</h4>
+            <div class="formula-box">
+                Economic Equity Ratio = $\frac{\text{Shareholder Funds}}{\text{Total Assets}} \times 100$
+            </div>
+            <div class="formula-box">
+                Tier 1 Capital = $\text{Common Equity Tier 1 (CET1)} + \text{Additional Tier 1 (AT1)}$
+            </div>
+            <div class="formula-box">
+                Total Capital = $\text{Tier 1 Capital} + \text{Tier 2 Capital}$
+            </div>
+            <div class="formula-box">
+                CET1 Ratio = $\frac{\text{CET1 Capital}}{\text{Total Risk-Weighted Assets (RWA)}} \times 100$
+            </div>
+            <div class="formula-box">
+                Tier 1 Ratio = $\frac{\text{Tier 1 Capital}}{\text{Total RWA}} \times 100$
+            </div>
+            <div class="formula-box">
+                Capital to Risk-Weighted Assets Ratio (CRAR) = $\frac{\text{Total Capital}}{\text{Total RWA}} \times
+                100$
+            </div>
+            <div class="formula-box">
+                Total RWA = $\text{RWA}_{\text{Credit Risk}} + \text{RWA}_{\text{Market Risk}} +
+                \text{RWA}_{\text{Operational Risk}}$
+            </div>
+            <div class="formula-box">
+                RWA from Capital Charge (Market / Operational Risk) = $\text{Capital Charge} \times 12.5$
+            </div>
+            <p class="note">(derived using $\frac{100}{8}$ based on the 8% international standard)</p>
+            <div class="formula-box">
+                Maximum Allowed Total RWA (under Capital Constraint) = $\text{Eligible Capital} \times
+                \frac{100}{\text{Required CRAR (\%)}}$
+            </div>
+            <div class="formula-box">
+                Additional RWA Capacity = $\text{Maximum Allowed Total RWA} - \text{Existing RWA}$
+            </div>
+            <div class="formula-box">
+                Maximum New Lending = $\text{Additional RWA Capacity} \times \frac{100}{\text{Risk Weight (\%)}}$
+            </div>
+            <div class="formula-box">
+                Leverage Ratio = $\frac{\text{Capital}}{\text{Total Exposure}} \times 100$
+            </div>
+        </section>
+
+        <section class="topic-section">
+            <h4>3. Non-Performing Assets (NPA) &amp; Provisioning</h4>
+            <div class="formula-box">
+                Excess Drawing (Out-of-Order Cash Credit) = $\text{Withdrawn / Outstanding Balance} - \text{Drawing
+                Power (Limit)}$
+            </div>
+            <div class="formula-box">
+                Provision on Substandard Exposure (Secured Portion) = $15\% \times \text{Secured Amount}$
+            </div>
+            <div class="formula-box">
+                Provision on Substandard Exposure (Unsecured Portion) = $25\% \times \text{Unsecured Amount}$
+            </div>
+            <div class="formula-box">
+                Total Substandard Provision = $\text{Secured Provision} + \text{Unsecured Provision}$
+            </div>
+            <div class="formula-box">
+                Provisioning Coverage Ratio (PCR) = $\frac{\text{Eligible Provisions}}{\text{Gross NPAs}} \times 100$
+            </div>
+        </section>
+
+        <section class="topic-section">
+            <h4>4. Asset-Liability Management (ALM), Duration &amp; Rate Sensitivity</h4>
+            <div class="formula-box">
+                Permitted Shortfall (Mismatch Limit) = $\text{Cumulative Cash Outflows} \times \text{Internal Mismatch
+                Limit (\%)}$
+            </div>
+            <div class="formula-box">
+                Excess Shortfall Over Limit = $\text{Actual Shortfall (Negative Mismatch)} - \text{Permitted Shortfall}$
+            </div>
+            <div class="formula-box">
+                NII Impact from Repricing Gap (per period) = $\text{Gap} \times \text{Change in Interest Rate} \times
+                \frac{\text{Months}}{12}$
+            </div>
+            <div class="formula-box">
+                Total Change in Annual NII (Multiple Buckets) = $\text{Impact}_{\text{First Half}} +
+                \text{Impact}_{\text{Second Half}}$
+            </div>
+            <div class="formula-box">
+                Change in Economic Value of Equity ($\Delta\text{EVE}$) = $-(\text{Duration Gap}) \times \text{Asset
+                Value} \times \Delta\text{Yield}$
+            </div>
+            <p class="note">(with $\Delta\text{Yield}$ in basis points converted to decimal)</p>
+            <div class="formula-box">
+                Market Value Weight ($W_i$) = $\frac{\text{Market Value of Bond}_i}{\text{Total Market Value of
+                Portfolio}}$
+            </div>
+            <div class="formula-box">
+                Portfolio Modified Duration = $(W_1 \times D_1) + (W_2 \times D_2)$
+            </div>
+        </section>
+
+        <section class="topic-section">
+            <h4>5. Risk-Adjusted Performance (RAROC &amp; EVA)</h4>
+            <div class="formula-box">
+                Risk-Adjusted Profit = $\text{Interest Income} + \text{Fees} - \text{Interest Expenses} -
+                \text{Operating Cost} - \text{Credit Loss}$
+            </div>
+            <div class="formula-box">
+                Risk-Adjusted Return on Capital (RAROC) = $\frac{\text{Risk-Adjusted Profit}}{\text{Economic Capital}}
+                \times 100$
+            </div>
+            <div class="formula-box">
+                Capital Charge = $\text{Economic Capital} \times \text{Required Return on Economic Capital (\%)}$
+            </div>
+            <div class="formula-box">
+                Economic Value Added (EVA) = $\text{Risk-Adjusted Profit} - \text{Capital Charge}$
+            </div>
+        </section>
+
+        <section class="topic-section">
+            <h4>6. Liquidity Management</h4>
+            <div class="formula-box">
+                Total Available Liquidity Sources = $\text{Opening Liquidity} + \text{Expected Inflows} +
+                \text{Committed Emergency Facility}$
+            </div>
+            <div class="formula-box">
+                Total Liquidity Usages = $\text{Contractual Outflows} + \text{Contingent Credit Line Drawings}$
+            </div>
+            <div class="formula-box">
+                Closing Usable Liquidity = $\text{Total Available Sources} - \text{Total Usages}$
+            </div>
+            <div class="formula-box">
+                Liquid Assets to Short-Term Liabilities Ratio = $\frac{\text{Liquid Assets}}{\text{Short-Term
+                Liabilities}} \times 100$
+            </div>
+            <div class="formula-box">
+                Realized Funds (After Liquidation Haircut) = $\text{Market Value of Security} \times \text{Realizable
+                Percentage}$
+            </div>
+            <div class="formula-box">
+                Residual Funding Gap (Shortfall) = $\text{Required Funds} - \text{Realized Funds}$
+            </div>
+        </section>
+    </main>
+
+</body>
+
+</html>
