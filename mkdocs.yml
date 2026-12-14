@@ -33,3 +33,9 @@ extra_javascript:
 not_in_nav: |
   chemistry/*.md
   !chemistry/index.md
+  computer_science/*.md
+  computer_science/*
+  !computer_science/index.md
+  banking/*.md
+  banking/
+  !banking/index.md
