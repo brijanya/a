@@ -30,12 +30,12 @@ extra_javascript:
   - https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js
   - javascripts/katex.js
 
-not_in_nav: |
-  chemistry/*.md
-  !chemistry/index.md
-  computer_science/*.md
-  computer_science/*
-  !computer_science/index.md
-  banking/*.md
-  banking/
-  !banking/index.md
+# not_in_nav: |
+#   chemistry/*.md
+#   !chemistry/index.md
+#   computer_science/*.md
+#   computer_science/*
+#   !computer_science/index.md
+#   banking/*.md
+#   banking/
+#   !banking/index.md
