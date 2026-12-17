@@ -13,3 +13,4 @@ General collection of a number of topics:
 | --- | --- |
 | [RBI](https://www.rbi.org.in/) | Official website for Reserve Bank of India |
 | [Global Rates](https://www.global-rates.com/en/) | Rates across the world |
+| [Calculator.net](https://www.calculator.net/) | Various maths and science calculators |

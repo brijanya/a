@@ -16,9 +16,18 @@ theme:
   features:
     - navigation.indexes
     - navigation.path
+    - content.tooltips
 
 markdown_extensions:
   - tables
+  - abbr
+  - admonition
+  - attr_list
+  - footnotes
+  - md_in_html
+  - pymdownx.details
+  - pymdownx.tabbed:
+      alternate_style: true
   - pymdownx.arithmatex:
       generic: true
 
