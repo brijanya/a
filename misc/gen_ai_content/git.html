@@ -1,0 +1,2463 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="narrative">
+  <meta name="design-style" content="carbon">
+  <title>Inside the Git Engine — An Interactive Field Guide</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,300;0,400;0,500;0,600;1,400&family=IBM+Plex+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&display=swap"
+    rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* Page and surfaces (Carbon) */
+      --background: #ffffff;
+      --surface-container-low: #f4f4f4;
+      --surface-container: #f4f4f4;
+      --surface-container-high: #e0e0e0;
+
+      /* Ink */
+      --on-surface: #161616;
+      --on-surface-variant: #525252;
+
+      /* Rules */
+      --outline: #8d8d8d;
+      --outline-variant: #e0e0e0;
+
+      /* Accents */
+      --primary: #0f62fe;
+      --on-primary: #ffffff;
+      --primary-container: #d0e2ff;
+      --on-primary-container: #161616;
+      --secondary: #6f6f6f;
+      --tertiary: #198038;
+      --error: #da1e28;
+      --on-error: #ffffff;
+
+      /* Data series */
+      --data-1: #0f62fe;
+      --data-2: #6929c4;
+      --data-3: #005d5d;
+      --data-4: #9f1853;
+      --data-context: #8d8d8d;
+
+      /* Semantic states */
+      --positive: #198038;
+      --warning: #b28600;
+      --positive-bg: #defbe6;
+      --error-bg: #fff1f1;
+      --warning-bg: #fcf4d6;
+      --primary-hover: #0353e9;
+      --primary-tint: #edf5ff;
+
+      /* Fonts */
+      --font-headline: 'IBM Plex Sans', sans-serif;
+      --font-body: 'IBM Plex Sans', sans-serif;
+      --font-label: 'IBM Plex Mono', monospace;
+
+      /* Shape (Carbon square geometry; pills only for tags) */
+      --rounded: 0.125rem;
+      --rounded-lg: 0.25rem;
+      --rounded-full: 0.75rem;
+
+      /* Style effects */
+      --shadow-1: 0 2px 6px rgb(0 0 0 / 0.1);
+      --shadow-2: 0 4px 12px rgb(0 0 0 / 0.12);
+      --rule: 1px solid var(--outline-variant);
+      --field-rule: 1px solid var(--outline);
+      --indicator: 2px solid var(--primary);
+      --state-bar-blue: 3px solid var(--primary);
+      --state-bar-green: 3px solid var(--tertiary);
+      --state-bar-red: 3px solid var(--error);
+
+      /* Focus ring */
+      --focus: var(--primary);
+
+      /* Type scale (Narrative) */
+      --display-size: clamp(2.35rem, 1.5rem + 3.2vw, 3.75rem);
+      --headline-size: clamp(1.65rem, 1.2rem + 1.6vw, 2.35rem);
+      --subhead-size: clamp(1.15rem, 1.05rem + 0.45vw, 1.4rem);
+      --body-size: clamp(1rem, 0.96rem + 0.2vw, 1.09375rem);
+      --label-size: 0.75rem;
+
+      /* Spacing scale (4pt base) */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+      --space-3xl: 6rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    /* Base reset */
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    header {
+      position: static !important;
+    }
+
+    /* Focus rings */
+    :focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    /* Page layout */
+    .page-shell {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: var(--space-lg);
+      display: grid;
+      grid-template-columns: minmax(0, 220px) minmax(0, 1fr);
+      gap: var(--space-xl);
+      align-items: start;
+    }
+
+    .page-shell * {
+      min-width: 0;
+    }
+
+    /* Side rail index */
+    .chapter-rail {
+      position: sticky;
+      top: var(--space-lg);
+      border-top: var(--rule);
+      padding-top: var(--space-md);
+    }
+
+    .rail-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--on-surface-variant);
+      margin-bottom: var(--space-sm);
+      display: block;
+    }
+
+    .rail-nav {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    .rail-nav li+li {
+      border-top: var(--rule);
+    }
+
+    .rail-link {
+      display: flex;
+      align-items: baseline;
+      gap: var(--space-sm);
+      padding: var(--space-sm) var(--space-sm);
+      text-decoration: none;
+      color: var(--on-surface-variant);
+      font-size: 0.875rem;
+      line-height: 1.35;
+      border-left: 2px solid transparent;
+      transition: color var(--dur-micro) var(--ease-out), background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+
+    .rail-link:hover {
+      color: var(--on-surface);
+      background: var(--surface-container);
+    }
+
+    .rail-link.is-active {
+      color: var(--on-surface);
+      font-weight: 600;
+      border-left: var(--indicator);
+      background: var(--surface-container);
+    }
+
+    .rail-num {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      flex-shrink: 0;
+    }
+
+    /* Main narrative column */
+    .narrative-main {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-2xl);
+    }
+
+    /* Typography */
+    .hero-header {
+      border-bottom: var(--rule);
+      padding-bottom: var(--space-xl);
+    }
+
+    .kicker {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--on-surface-variant);
+      margin: 0 0 var(--space-sm) 0;
+    }
+
+    .display-title {
+      font-family: var(--font-headline);
+      font-size: var(--display-size);
+      font-weight: 300;
+      line-height: 1.15;
+      letter-spacing: 0;
+      margin: 0 0 var(--space-md) 0;
+      color: var(--on-surface);
+    }
+
+    .display-title strong {
+      font-weight: 600;
+    }
+
+    .hero-lede {
+      font-size: var(--subhead-size);
+      font-weight: 400;
+      line-height: 1.45;
+      color: var(--on-surface-variant);
+      max-width: 62ch;
+      margin: 0 0 var(--space-lg) 0;
+    }
+
+    /* Section structure */
+    .chapter-section {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-lg);
+      padding-top: var(--space-md);
+      scroll-margin-top: var(--space-lg);
+    }
+
+    .section-head {
+      border-bottom: var(--rule);
+      padding-bottom: var(--space-sm);
+    }
+
+    .section-title {
+      font-family: var(--font-headline);
+      font-size: var(--headline-size);
+      font-weight: 300;
+      line-height: 1.2;
+      margin: var(--space-xs) 0 0 0;
+      color: var(--on-surface);
+    }
+
+    .section-title strong {
+      font-weight: 600;
+    }
+
+    .subhead {
+      font-family: var(--font-headline);
+      font-size: var(--subhead-size);
+      font-weight: 600;
+      line-height: 1.3;
+      margin: 0 0 var(--space-sm) 0;
+      color: var(--on-surface);
+    }
+
+    .prose {
+      max-width: 65ch;
+      margin: 0;
+      color: var(--on-surface);
+    }
+
+    .prose+.prose {
+      margin-top: var(--space-md);
+    }
+
+    .caption {
+      font-size: 0.875rem;
+      color: var(--on-surface-variant);
+      margin: 0;
+    }
+
+    code,
+    .mono {
+      font-family: var(--font-label);
+      font-size: 0.9em;
+    }
+
+    .inline-code {
+      font-family: var(--font-label);
+      font-size: 0.875em;
+      background: var(--surface-container);
+      padding: 0.1em 0.35em;
+    }
+
+    /* Carbon Layers & Metric Tiles */
+    .layer {
+      background: var(--surface-container);
+      border-radius: 0;
+      padding: var(--space-lg);
+    }
+
+    .layer .layer {
+      background: var(--surface-container-high);
+      padding: var(--space-md);
+    }
+
+    .metric-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+
+    .metric-tile {
+      background: var(--surface-container);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+
+    .metric-tile.key-tile {
+      border-bottom: var(--indicator);
+    }
+
+    .metric-value {
+      font-family: var(--font-label);
+      font-weight: 300;
+      font-size: 1.75rem;
+      line-height: 1.15;
+      color: var(--on-surface);
+    }
+
+    /* Split Grids (Asymmetry) */
+    .split-7-5 {
+      display: grid;
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+
+    .split-5-7 {
+      display: grid;
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+
+    /* Carbon Buttons */
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: center;
+    }
+
+    .btn {
+      font-family: var(--font-body);
+      font-size: 0.875rem;
+      font-weight: 400;
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-xl) var(--space-sm) var(--space-md);
+      border-radius: 0;
+      border: 1px solid transparent;
+      cursor: pointer;
+      text-align: left;
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-sm);
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+
+    .btn-compact {
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-md);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: var(--on-primary);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--primary-hover);
+    }
+
+    .btn-secondary {
+      background: var(--background);
+      color: var(--primary);
+      border-color: var(--primary);
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background: var(--primary-tint);
+    }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--primary);
+    }
+
+    .btn-ghost:hover:not(:disabled) {
+      background: var(--surface-container-high);
+    }
+
+    .btn-danger {
+      background: var(--background);
+      color: var(--error);
+      border-color: var(--error);
+    }
+
+    .btn-danger:hover:not(:disabled) {
+      background: var(--error-bg);
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    /* Carbon Tabs */
+    .tab-bar {
+      display: flex;
+      flex-wrap: wrap;
+      border-bottom: var(--rule);
+      gap: var(--space-md);
+    }
+
+    .tab-btn {
+      background: transparent;
+      border: 0;
+      border-bottom: 2px solid transparent;
+      margin-bottom: -1px;
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-xs);
+      font-family: var(--font-body);
+      font-size: 0.9375rem;
+      font-weight: 400;
+      color: var(--on-surface-variant);
+      cursor: pointer;
+      transition: color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+
+    .tab-btn:hover {
+      color: var(--on-surface);
+    }
+
+    .tab-btn.is-active {
+      color: var(--on-surface);
+      font-weight: 600;
+      border-bottom: var(--indicator);
+    }
+
+    /* Carbon Inputs & Labels */
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+      flex: 1 1 200px;
+    }
+
+    .field-label {
+      font-family: var(--font-body);
+      font-size: 0.75rem;
+      font-weight: 500;
+      color: var(--on-surface-variant);
+    }
+
+    .field-input,
+    .field-select {
+      font-family: var(--font-label);
+      font-size: 0.875rem;
+      min-height: 44px;
+      padding: 0 var(--space-md);
+      background: var(--background);
+      color: var(--on-surface);
+      border: 0;
+      border-bottom: var(--field-rule);
+      border-radius: 0;
+      width: 100%;
+    }
+
+    .field-select {
+      padding-right: var(--space-xl);
+    }
+
+    .field-input-alt {
+      background: var(--surface-container);
+    }
+
+    .control-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: end;
+    }
+
+    /* Carbon Tags */
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      height: 24px;
+      padding: 0 var(--space-sm);
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      border-radius: var(--rounded-full);
+      font-family: var(--font-body);
+      font-size: 0.75rem;
+      font-weight: 400;
+      white-space: nowrap;
+    }
+
+    .tag-success {
+      background: var(--positive-bg);
+      color: var(--tertiary);
+    }
+
+    .tag-error {
+      background: var(--error-bg);
+      color: var(--error);
+    }
+
+    .tag-neutral {
+      background: var(--surface-container-high);
+      color: var(--on-surface);
+    }
+
+    /* Carbon Notifications */
+    .notice {
+      background: var(--surface-container);
+      padding: var(--space-md);
+      border-left: var(--state-bar-blue);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+
+    .notice-success {
+      border-left: var(--state-bar-green);
+    }
+
+    .notice-error {
+      border-left: var(--state-bar-red);
+    }
+
+    .notice-title {
+      font-weight: 600;
+      font-size: 0.9375rem;
+      margin: 0;
+    }
+
+    /* Terminal / Code Output */
+    .terminal-box {
+      background: var(--on-surface);
+      color: var(--background);
+      font-family: var(--font-label);
+      font-size: 0.8125rem;
+      line-height: 1.55;
+      padding: var(--space-md);
+      overflow-x: auto;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .terminal-muted {
+      color: var(--outline);
+    }
+
+    .terminal-accent {
+      color: var(--primary-container);
+    }
+
+    .terminal-good {
+      color: var(--positive-bg);
+    }
+
+    .terminal-bad {
+      color: var(--error-bg);
+    }
+
+    /* Carbon Tables */
+    .table-wrap {
+      overflow-x: auto;
+      border-bottom: var(--rule);
+    }
+
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.875rem;
+    }
+
+    .data-table th {
+      background: var(--surface-container-high);
+      color: var(--on-surface);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      text-align: left;
+      padding: var(--space-sm) var(--space-md);
+      border-bottom: var(--rule);
+    }
+
+    .data-table td {
+      padding: var(--space-sm) var(--space-md);
+      border-top: var(--rule);
+      vertical-align: top;
+    }
+
+    .data-table tbody tr:nth-child(even) {
+      background: var(--surface-container);
+    }
+
+    .data-table .num {
+      text-align: right;
+      font-family: var(--font-label);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Lab specific styles */
+    .lab-panel {
+      container-type: inline-size;
+      background: var(--surface-container);
+      padding: var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+
+    .lab-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: var(--space-sm);
+      border-bottom: var(--rule);
+      padding-bottom: var(--space-sm);
+    }
+
+    .svg-stage {
+      background: var(--background);
+      border: var(--rule);
+      padding: var(--space-md);
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    .svg-stage svg {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    /* Three-area workbench columns */
+    .three-areas {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--space-md);
+    }
+
+    .area-col {
+      background: var(--background);
+      border: var(--rule);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+
+    .area-col.is-highlighted {
+      border-bottom: var(--indicator);
+    }
+
+    .file-row {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+      padding: var(--space-sm) 0;
+      border-top: var(--rule);
+    }
+
+    .file-row-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-xs);
+    }
+
+    /* Interactive Rebase list */
+    .rebase-list {
+      display: flex;
+      flex-direction: column;
+      background: var(--background);
+      border: var(--rule);
+    }
+
+    .rebase-item {
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      gap: var(--space-md);
+      align-items: center;
+      padding: var(--space-sm) var(--space-md);
+      border-top: var(--rule);
+    }
+
+    .rebase-item:first-child {
+      border-top: 0;
+    }
+
+    .rebase-item.is-dropped {
+      background: var(--surface-container);
+      opacity: 0.65;
+    }
+
+    /* Internals tree */
+    .internals-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+      gap: var(--space-md);
+    }
+
+    .obj-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      background: var(--background);
+      border: var(--rule);
+    }
+
+    .obj-list li+li {
+      border-top: var(--rule);
+    }
+
+    .obj-btn {
+      width: 100%;
+      background: transparent;
+      border: 0;
+      border-left: 2px solid transparent;
+      padding: var(--space-sm) var(--space-md);
+      min-height: 44px;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+      font-family: var(--font-label);
+      font-size: 0.8125rem;
+      color: var(--on-surface);
+    }
+
+    .obj-btn:hover {
+      background: var(--surface-container);
+    }
+
+    .obj-btn.is-active {
+      background: var(--surface-container);
+      border-left: var(--indicator);
+      font-weight: 600;
+    }
+
+    /* Progressive disclosure */
+    details.carbon-details {
+      background: var(--background);
+      border: var(--rule);
+      padding: var(--space-md);
+    }
+
+    details.carbon-details summary {
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.9375rem;
+      min-height: 36px;
+      display: flex;
+      align-items: center;
+    }
+
+    details.carbon-details[open] summary {
+      margin-bottom: var(--space-sm);
+      padding-bottom: var(--space-sm);
+      border-bottom: var(--rule);
+    }
+
+    /* Footer */
+    .source-footer {
+      border-top: var(--rule);
+      padding-top: var(--space-lg);
+      padding-bottom: var(--space-2xl);
+      color: var(--on-surface-variant);
+      font-size: 0.875rem;
+    }
+
+    /* Responsive container & viewport queries */
+    @container (max-width: 680px) {
+      .three-areas {
+        grid-template-columns: 1fr;
+      }
+
+      .internals-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 900px) {
+      .page-shell {
+        grid-template-columns: 1fr;
+      }
+
+      .chapter-rail {
+        display: none;
+      }
+
+      .split-7-5,
+      .split-5-7 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .page-shell {
+        padding: var(--space-md);
+        gap: var(--space-lg);
+      }
+
+      .lab-panel,
+      .layer {
+        padding: var(--space-md);
+      }
+
+      .three-areas,
+      .internals-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+
+      *,
+      *::before,
+      *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="page-shell">
+    <!-- Left Index Rail -->
+    <aside class="chapter-rail" aria-label="Chapter Index">
+      <span class="rail-label">Architecture Index</span>
+      <ul class="rail-nav" id="rail-nav">
+        <li><a href="#sec-snapshots" class="rail-link is-active" data-sec="sec-snapshots"><span
+              class="rail-num">01</span><span>Snapshots &amp; Rules</span></a></li>
+        <li><a href="#sec-areas" class="rail-link" data-sec="sec-areas"><span class="rail-num">02</span><span>Staging
+              &amp; Stashing</span></a></li>
+        <li><a href="#sec-branching" class="rail-link" data-sec="sec-branching"><span
+              class="rail-num">03</span><span>Branches &amp; Conflicts</span></a></li>
+        <li><a href="#sec-rebase" class="rail-link" data-sec="sec-rebase"><span
+              class="rail-num">04</span><span>Rewriting History</span></a></li>
+        <li><a href="#sec-distributed" class="rail-link" data-sec="sec-distributed"><span
+              class="rail-num">05</span><span>Remotes &amp; Hooks</span></a></li>
+        <li><a href="#sec-internals" class="rail-link" data-sec="sec-internals"><span
+              class="rail-num">06</span><span>Objects &amp; Packfiles</span></a></li>
+      </ul>
+    </aside>
+
+    <!-- Main Narrative Column -->
+    <main class="narrative-main">
+      <!-- Opening Title Block -->
+      <header class="hero-header">
+        <p class="kicker">Pro Git Field Guide — Version Control Architecture</p>
+        <h1 class="display-title">Git is a <strong>mini filesystem</strong> built on snapshots, not a log of diffs</h1>
+        <p class="hero-lede">
+          Most version control systems store a base file plus a sequence of changes over time. Git rethinks the
+          foundation: every commit records a complete snapshot of your project, turning branching into a 41-byte pointer
+          move and collaboration into a content-addressed graph.
+        </p>
+
+        <div class="metric-grid" role="region" aria-label="Core Git architectural figures">
+          <div class="metric-tile key-tile">
+            <span class="kicker">Data Model</span>
+            <span class="metric-value">Snapshots</span>
+            <span class="caption">Full project states linked via unchanged references</span>
+          </div>
+          <div class="metric-tile">
+            <span class="kicker">Branch Pointer</span>
+            <span class="metric-value">41 bytes</span>
+            <span class="caption">A 40-char SHA-1 hash + newline via update-ref</span>
+          </div>
+          <div class="metric-tile">
+            <span class="kicker">Packfile Compression</span>
+            <span class="metric-value">22K → ~7K</span>
+            <span class="caption">Loose objects compacted into binary delta packs</span>
+          </div>
+          <div class="metric-tile">
+            <span class="kicker">Transport Layer</span>
+            <span class="metric-value">Smart HTTP</span>
+            <span class="caption">Single URL for anonymous read and encrypted push</span>
+          </div>
+        </div>
+      </header>
+
+      <!-- SECTION 01: Snapshots & Configuration -->
+      <section class="chapter-section" id="sec-snapshots">
+        <div class="section-head">
+          <p class="kicker">01 — The Mental Model</p>
+          <h2 class="section-title">Every commit stores a <strong>complete snapshot</strong> of the project</h2>
+        </div>
+
+        <div class="split-7-5">
+          <div>
+            <p class="prose">
+              Nearly every legacy version control system thinks of data as a set of files and the list of line-by-line
+              deltas applied to each file over time. Git treats its data more like a stream of snapshots. Every time you
+              commit, Git takes a picture of what all your files look like at that moment and stores a reference to that
+              snapshot. If a file has not changed, Git does not store it again—it simply links back to the identical
+              previous file.
+            </p>
+            <p class="prose">
+              Before recording snapshots, two configuration habits prevent common mistakes: binding a reliable text
+              editor via <code class="inline-code">git config --global core.editor</code> (so Git never aborts mid-edit
+              on Windows or Unix) and setting up a <code class="inline-code">.gitignore</code> file so build artifacts
+              and editor swap files stay untracked.
+            </p>
+          </div>
+          <div class="layer">
+            <span class="kicker">Commit Configuration</span>
+            <p class="caption" style="margin-bottom: var(--space-sm);">
+              Use <code class="inline-code">commit.template ~/.gitmessage.txt</code> to enforce concise history:
+            </p>
+            <div class="terminal-box">Subject line (try to keep under 50 characters)
+
+              Multi-line description of commit, feel free to be detailed.
+
+              [Ticket: X]</div>
+          </div>
+        </div>
+
+        <!-- Interactive Lab 1: Snapshot vs Delta + .gitignore Tester -->
+        <div class="lab-panel" aria-label="Snapshot vs Delta and gitignore explorer">
+          <div class="lab-header">
+            <div>
+              <span class="kicker">Interactive Comparison</span>
+              <h3 class="subhead" style="margin: 0;">Delta-Based VCS vs. Git Snapshot Filesystem</h3>
+            </div>
+            <div class="tab-bar" role="tablist" aria-label="Storage model selector">
+              <button type="button" class="tab-btn is-active" id="tab-git-snap" role="tab" aria-selected="true"
+                onclick="setStorageMode('snapshot')">Git (Snapshots)</button>
+              <button type="button" class="tab-btn" id="tab-other-delta" role="tab" aria-selected="false"
+                onclick="setStorageMode('delta')">Traditional VCS (Deltas)</button>
+            </div>
+          </div>
+
+          <div class="control-row">
+            <div class="btn-row" role="group" aria-label="Version step selector">
+              <button type="button" class="btn btn-compact btn-secondary" id="ver-btn-1"
+                onclick="selectVersion(1)">Version 1</button>
+              <button type="button" class="btn btn-compact btn-secondary" id="ver-btn-2"
+                onclick="selectVersion(2)">Version 2</button>
+              <button type="button" class="btn btn-compact btn-secondary" id="ver-btn-3"
+                onclick="selectVersion(3)">Version 3</button>
+              <button type="button" class="btn btn-compact btn-secondary" id="ver-btn-4"
+                onclick="selectVersion(4)">Version 4</button>
+              <button type="button" class="btn btn-compact btn-primary" id="ver-btn-5"
+                onclick="selectVersion(5)">Version 5</button>
+            </div>
+          </div>
+
+          <div class="svg-stage">
+            <svg id="storage-svg" viewBox="0 0 760 225" aria-labelledby="storage-svg-title">
+              <title id="storage-svg-title">Comparison of Delta storage versus Git Snapshot storage across 5 versions
+              </title>
+            </svg>
+          </div>
+
+          <div class="notice" id="storage-explanation">
+            <p class="notice-title">Git Snapshot Model — Version 5</p>
+            <p class="caption">To reconstruct Version 5, Git reads one tree object pointing to A1, B2, and C2
+              directly—no patch chain replay required.</p>
+          </div>
+
+          <!-- .gitignore Pattern Tester -->
+          <div class="layer" style="background: var(--background); border: var(--rule);">
+            <div class="lab-header">
+              <div>
+                <span class="kicker">Filter Rules</span>
+                <h4 class="subhead" style="margin: 0; font-size: 1rem;">Live <code class="inline-code">.gitignore</code>
+                  Pattern Tester</h4>
+              </div>
+              <span class="caption">Active rules: <code class="inline-code">*.[oa]</code> &nbsp; <code
+                  class="inline-code">*~</code> &nbsp; <code class="inline-code">log/</code></span>
+            </div>
+
+            <div class="control-row" style="margin-top: var(--space-md);">
+              <div class="field-group">
+                <label class="field-label" for="ignore-file-input">Test a file path against .gitignore rules</label>
+                <input type="text" id="ignore-file-input" class="field-input field-input-alt" value="build.o"
+                  oninput="evaluateIgnoreInput()">
+              </div>
+              <button type="button" class="btn btn-compact btn-secondary"
+                onclick="testPresetIgnore('main.o')">main.o</button>
+              <button type="button" class="btn btn-compact btn-secondary"
+                onclick="testPresetIgnore('libutil.a')">libutil.a</button>
+              <button type="button" class="btn btn-compact btn-secondary"
+                onclick="testPresetIgnore('index.html~')">index.html~</button>
+              <button type="button" class="btn btn-compact btn-secondary"
+                onclick="testPresetIgnore('log/debug.txt')">log/debug.txt</button>
+              <button type="button" class="btn btn-compact btn-secondary"
+                onclick="testPresetIgnore('src/hello.rb')">src/hello.rb</button>
+            </div>
+            <div id="ignore-result" style="margin-top: var(--space-md);"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 02: Staging, Skipping & Stashing -->
+      <section class="chapter-section" id="sec-areas">
+        <div class="section-head">
+          <p class="kicker">02 — Crafting Commits</p>
+          <h2 class="section-title">The <strong>staging area</strong> separates edits from committed snapshots</h2>
+        </div>
+
+        <p class="prose">
+          Your working directory holds files on disk, while the staging area (index) lets you assemble the exact
+          snapshot you want before running <code class="inline-code">git commit</code>. Anything left unstaged remains
+          modified in your working tree for a later commit. When you want to skip <code
+            class="inline-code">git add</code> for files Git already tracks, <code
+            class="inline-code">git commit -a</code> automatically stages every tracked modified file on the fly.
+        </p>
+        <p class="prose">
+          If you are midway through work—say, <code class="inline-code">index.html</code> is staged and <code
+            class="inline-code">lib/simplegit.rb</code> is modified but unstaged—and need a clean working directory to
+          switch branches, <code class="inline-code">git stash</code> shelves both sets of dirty changes safely.
+        </p>
+
+        <!-- Interactive Lab 2: Three-Area Workbench -->
+        <div class="lab-panel" aria-label="Interactive Three-Area Git Workbench">
+          <div class="lab-header">
+            <div>
+              <span class="kicker">Interactive Workbench</span>
+              <h3 class="subhead" style="margin: 0;">Working Directory, Staging Area &amp; Stash Simulator</h3>
+            </div>
+            <div class="btn-row">
+              <button type="button" class="btn btn-compact btn-ghost" onclick="resetWorkbench()">Reset
+                Workspace</button>
+            </div>
+          </div>
+
+          <div class="three-areas">
+            <div class="area-col" id="col-working">
+              <span class="kicker">1. Working Directory</span>
+              <p class="caption">Modified or untracked files on disk</p>
+              <div id="list-working"></div>
+            </div>
+            <div class="area-col" id="col-staging">
+              <span class="kicker">2. Staging Area (Index)</span>
+              <p class="caption">Next snapshot queued for commit</p>
+              <div id="list-staging"></div>
+            </div>
+            <div class="area-col is-highlighted" id="col-repo">
+              <span class="kicker">3. Git Repository</span>
+              <p class="caption">Committed snapshots &amp; stash stack</p>
+              <div id="list-repo"></div>
+            </div>
+          </div>
+
+          <div class="control-row">
+            <div class="field-group">
+              <label class="field-label" for="commit-msg-input">Commit message</label>
+              <input type="text" id="commit-msg-input" class="field-input" value="Update footer layout">
+            </div>
+            <button type="button" class="btn btn-compact btn-primary" id="btn-commit" onclick="runCommit(false)">git
+              commit</button>
+            <button type="button" class="btn btn-compact btn-secondary" id="btn-commit-a" onclick="runCommit(true)">git
+              commit -a</button>
+            <button type="button" class="btn btn-compact btn-secondary" id="btn-stash" onclick="runStash()">git
+              stash</button>
+            <button type="button" class="btn btn-compact btn-secondary" id="btn-stash-pop" onclick="runStashPop()">git
+              stash pop</button>
+          </div>
+
+          <div class="terminal-box" id="workbench-terminal" aria-live="polite"></div>
+        </div>
+      </section>
+
+      <!-- SECTION 03: Branching, HEAD, Renaming & Merge Conflicts -->
+      <section class="chapter-section" id="sec-branching">
+        <div class="section-head">
+          <p class="kicker">03 — Parallel Development</p>
+          <h2 class="section-title">Branches move forward with <strong>HEAD</strong>, until two edits collide</h2>
+        </div>
+
+        <p class="prose">
+          Running <code class="inline-code">git checkout -b iss53</code> combines <code
+            class="inline-code">git branch iss53</code> and <code class="inline-code">git checkout iss53</code>,
+          creating a branch pointer and pointing <code class="inline-code">HEAD</code> to it. Each commit you record
+          moves <code class="inline-code">iss53</code> forward automatically without touching <code
+            class="inline-code">main</code>. If an urgent production bug arrives, switching back lets you ship a hotfix
+          cleanly.
+        </p>
+        <p class="prose">
+          When migrating legacy defaults, <code class="inline-code">git branch --move master main</code> renames your
+          local branch, and <code class="inline-code">git push --set-upstream origin main</code> publishes it—leaving
+          <code class="inline-code">remotes/origin/master</code> intact until collaborators transition. If two merged
+          branches modify the same lines in <code class="inline-code">index.html</code> or <code
+            class="inline-code">hello.rb</code>, Git pauses with a merge conflict for you to resolve before committing.
+        </p>
+
+        <!-- Interactive Lab 3: Branch & Conflict Simulator -->
+        <div class="lab-panel" aria-label="Interactive Branching and Merge Conflict Simulator">
+          <div class="lab-header">
+            <div>
+              <span class="kicker">DAG Simulator</span>
+              <h3 class="subhead" style="margin: 0;">Walk Through <code class="inline-code">iss53</code>, Production
+                Hotfix &amp; Merge Conflict</h3>
+            </div>
+            <button type="button" class="btn btn-compact btn-ghost" onclick="resetBranchSim()">Reset Graph</button>
+          </div>
+
+          <div class="btn-row" role="group" aria-label="Git branch commands">
+            <button type="button" class="btn btn-compact btn-secondary" id="br-step-1"
+              onclick="branchAction('checkout-iss53')">1. git checkout -b iss53</button>
+            <button type="button" class="btn btn-compact btn-secondary" id="br-step-2"
+              onclick="branchAction('commit-iss53')">2. git commit (iss53)</button>
+            <button type="button" class="btn btn-compact btn-secondary" id="br-step-3"
+              onclick="branchAction('checkout-main')">3. git checkout main</button>
+            <button type="button" class="btn btn-compact btn-secondary" id="br-step-4"
+              onclick="branchAction('commit-hotfix')">4. git commit (hotfix)</button>
+            <button type="button" class="btn btn-compact btn-primary" id="br-step-5"
+              onclick="branchAction('merge-iss53')">5. git merge iss53</button>
+            <button type="button" class="btn btn-compact btn-secondary" id="br-step-6"
+              onclick="branchAction('delete-iss53')">6. git branch -d iss53</button>
+          </div>
+
+          <div class="svg-stage">
+            <svg id="branch-svg" viewBox="0 0 760 220" aria-labelledby="branch-svg-title">
+              <title id="branch-svg-title">Interactive Git commit graph showing main, iss53, and HEAD pointers</title>
+            </svg>
+          </div>
+
+          <!-- Inline Conflict Resolver (shown when conflict triggers) -->
+          <div id="conflict-panel" style="display: none;" class="notice notice-error">
+            <p class="notice-title">CONFLICT (content): Merge conflict in hello.rb — Automatic merge failed</p>
+            <p class="caption">Choose how to combine the divergent edits from <code class="inline-code">main</code> and
+              <code class="inline-code">iss53</code> (matching Pro Git's <code
+                class="inline-code">diff --cc hello.rb</code> example):</p>
+            <div class="terminal-box">&lt;&lt;&lt;&lt;&lt;&lt;&lt; HEAD (main)
+              puts 'hola world'
+              =======
+              puts 'hello mundo'
+              &gt;&gt;&gt;&gt;&gt;&gt;&gt; iss53</div>
+            <div class="btn-row" style="margin-top: var(--space-xs);">
+              <button type="button" class="btn btn-compact btn-secondary" onclick="resolveConflict('ours')">Keep main
+                ('hola world')</button>
+              <button type="button" class="btn btn-compact btn-secondary" onclick="resolveConflict('theirs')">Keep iss53
+                ('hello mundo')</button>
+              <button type="button" class="btn btn-compact btn-primary" onclick="resolveConflict('combined')">Combine
+                ('hola mundo') &amp; Commit</button>
+            </div>
+          </div>
+
+          <div class="terminal-box" id="branch-terminal" aria-live="polite"></div>
+        </div>
+      </section>
+
+      <!-- SECTION 04: Rewriting History -->
+      <section class="chapter-section" id="sec-rebase">
+        <div class="section-head">
+          <p class="kicker">04 — History Hygiene</p>
+          <h2 class="section-title"><strong>Interactive rebase</strong> reorders commits; scrubbing files requires
+            caution</h2>
+        </div>
+
+        <p class="prose">
+          Before sharing a private topic branch, <code class="inline-code">git rebase -i</code> lets you reorder commits
+          or drop mistakes completely. When you edit the rebase script and save, Git rewinds your branch to the parent
+          of those commits and replays each surviving <code class="inline-code">pick</code> in the new sequence—minting
+          fresh SHA-1 hashes.
+        </p>
+        <p class="prose">
+          When someone accidentally commits <code class="inline-code">passwords.txt</code> or a huge binary with <code
+            class="inline-code">git add .</code>, scrubbing every commit across history historically used <code
+            class="inline-code">git filter-branch --tree-filter</code>. Because <code
+            class="inline-code">filter-branch</code> has serious performance and safety pitfalls, <em>Pro Git</em>
+          explicitly advises using <code class="inline-code">git-filter-repo</code> instead.
+        </p>
+
+        <!-- Interactive Lab 4: Rebase Sequencer -->
+        <div class="lab-panel" aria-label="Interactive Rebase Sequencer">
+          <div class="lab-header">
+            <div>
+              <span class="kicker">Rebase Sequencer</span>
+              <h3 class="subhead" style="margin: 0;">Reorder or Drop Commits in <code
+                  class="inline-code">git rebase -i</code></h3>
+            </div>
+            <button type="button" class="btn btn-compact btn-ghost" onclick="resetRebase()">Reset Script</button>
+          </div>
+
+          <div class="split-7-5">
+            <div>
+              <span class="kicker" style="display: block; margin-bottom: var(--space-xs);">Rebase Todo Script (Oldest at
+                top)</span>
+              <div class="rebase-list" id="rebase-list"></div>
+              <div class="btn-row" style="margin-top: var(--space-md);">
+                <button type="button" class="btn btn-compact btn-primary" onclick="executeRebase()">Save &amp; Execute
+                  Rebase</button>
+                <button type="button" class="btn btn-compact btn-secondary" onclick="applyBookRebase()">Load Pro Git
+                  Example (Swap &amp; Drop cat-file)</button>
+              </div>
+            </div>
+            <div>
+              <span class="kicker" style="display: block; margin-bottom: var(--space-xs);">Resulting Branch
+                History</span>
+              <div class="terminal-box" id="rebase-output" aria-live="polite"></div>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>History Rewrite Tool</th>
+                  <th>Primary Use Case</th>
+                  <th>Pro Git Guidance</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><code>git rebase -i</code></td>
+                  <td>Reorder, squash, or drop recent local commits</td>
+                  <td>Safe on unpushed topic branches; rewinds to parent and replays surviving picks</td>
+                </tr>
+                <tr>
+                  <td><code>git filter-branch</code></td>
+                  <td>Remove a file such as <code>passwords.txt</code> from every commit</td>
+                  <td>Deprecated for most uses due to slowness and edge-case pitfalls</td>
+                </tr>
+                <tr>
+                  <td><code>git-filter-repo</code></td>
+                  <td>Fast repository-wide file scrubbing and history surgery</td>
+                  <td>Recommended modern Python replacement for <code>filter-branch</code></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 05: Distributed Workflows, Hooks & Bridges -->
+      <section class="chapter-section" id="sec-distributed">
+        <div class="section-head">
+          <p class="kicker">05 — Collaboration &amp; Automation</p>
+          <h2 class="section-title">From <strong>fork-and-pull</strong> workflows to webhooks and server hooks</h2>
+        </div>
+
+        <p class="prose">
+          Because Git repositories are peers, teams adopt different topologies. Small teams often grant direct push
+          access (as in GitLab's Developer role), whereas open-source projects use the <strong>Integration-Manager
+            workflow</strong>: developers fork the canonical repo, run <code
+            class="inline-code">git push -u myfork featureA</code>, and notify the maintainer via a Pull Request or
+          <code class="inline-code">git request-pull</code>. Large projects like Linux also use email patches generated
+          by <code class="inline-code">git format-patch</code>, preserving commit subjects and patch bodies in mbox
+          messages.
+        </p>
+
+        <!-- Interactive Lab 5A: Distributed Workflow Switcher -->
+        <div class="lab-panel" aria-label="Distributed Git Workflow Topology Explorer">
+          <div class="lab-header">
+            <div>
+              <span class="kicker">Network Topology</span>
+              <h3 class="subhead" style="margin: 0;">Distributed Collaboration Models</h3>
+            </div>
+            <div class="tab-bar" role="tablist" aria-label="Collaboration workflow models">
+              <button type="button" class="tab-btn is-active" id="wf-tab-shared" role="tab" aria-selected="true"
+                onclick="setWorkflow('shared')">Shared Repo (GitLab)</button>
+              <button type="button" class="tab-btn" id="wf-tab-mgr" role="tab" aria-selected="false"
+                onclick="setWorkflow('manager')">Integration-Manager</button>
+              <button type="button" class="tab-btn" id="wf-tab-patch" role="tab" aria-selected="false"
+                onclick="setWorkflow('patch')">Email Patch (format-patch)</button>
+            </div>
+          </div>
+
+          <div class="svg-stage">
+            <svg id="workflow-svg" viewBox="0 0 760 200" aria-labelledby="workflow-svg-title">
+              <title id="workflow-svg-title">Diagram of Git distributed collaboration workflows</title>
+            </svg>
+          </div>
+
+          <div id="workflow-detail" class="split-5-7"></div>
+        </div>
+
+        <!-- Interactive Lab 5B: Hooks & Webhook Payload Simulator -->
+        <div class="lab-panel" aria-label="Git Hooks and Webhook Payload Tester">
+          <div class="lab-header">
+            <div>
+              <span class="kicker">Automation &amp; Policy</span>
+              <h3 class="subhead" style="margin: 0;">Client <code class="inline-code">pre-commit</code>, Server <code
+                  class="inline-code">update</code> &amp; Sinatra Webhook</h3>
+            </div>
+          </div>
+
+          <div class="control-row">
+            <div class="field-group">
+              <label class="field-label" for="hook-msg">Commit message</label>
+              <input type="text" id="hook-msg" class="field-input"
+                value="Add Smart HTTP auth notes — Signed-off-by: Scott Chacon" oninput="runHooksSim()">
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="hook-path">Modified file path</label>
+              <select id="hook-path" class="field-select" onchange="runHooksSim()">
+                <option value="src/index.html">src/index.html (permitted)</option>
+                <option value="config/secrets.yml">config/secrets.yml (restricted path)</option>
+              </select>
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="hook-lint">Style &amp; whitespace check</label>
+              <select id="hook-lint" class="field-select" onchange="runHooksSim()">
+                <option value="pass">Passes lint (exit 0)</option>
+                <option value="fail">Trailing whitespace found (exit 1)</option>
+                <option value="bypass">Fail + --no-verify flag</option>
+              </select>
+            </div>
+            <button type="button" class="btn btn-compact btn-primary" onclick="runHooksSim()">Simulate Commit &amp;
+              Push</button>
+          </div>
+
+          <div id="hook-results" class="three-areas"></div>
+        </div>
+
+        <details class="carbon-details">
+          <summary>Ecosystem Bridges, Submodules &amp; Signed Releases (Click to expand)</summary>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Mechanism</th>
+                  <th>Command / Config</th>
+                  <th>How It Works in Pro Git</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Signed Tags</td>
+                  <td><code>git tag -s v1.5 -m '...'</code></td>
+                  <td>Signs release tags with PGP; maintainers can store their public key as a repo blob pointed to by a
+                    tag</td>
+                </tr>
+                <tr>
+                  <td>Submodules</td>
+                  <td><code>git submodule update --remote</code></td>
+                  <td>Tracks external repos such as <code>DbConnector</code> via <code>.gitmodules</code>; collaborators
+                    must fetch submodule updates explicitly</td>
+                </tr>
+                <tr>
+                  <td>Git Attributes</td>
+                  <td><code>clean</code> / <code>smudge</code> &amp; <code>export-ignore</code></td>
+                  <td>Transforms files on stage/checkout, excludes <code>test/</code> from <code>git archive</code>, and
+                    injects commit info via <code>export-subst</code></td>
+                </tr>
+                <tr>
+                  <td>VCS Bridges</td>
+                  <td><code>git svn</code>, <code>hg::/path</code>, <code>git-p4</code></td>
+                  <td>Rebases linear work onto Subversion, clones Mercurial via remote helpers, or imports Perforce and
+                    custom trees via <code>fast-import</code></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </details>
+      </section>
+
+      <!-- SECTION 06: Git Internals -->
+      <section class="chapter-section" id="sec-internals">
+        <div class="section-head">
+          <p class="kicker">06 — Git Internals</p>
+          <h2 class="section-title">Content-addressed <strong>objects</strong>, <code class="inline-code">HEAD</code>
+            refs, and delta packfiles</h2>
+        </div>
+
+        <p class="prose">
+          At its lowest layer, Git is a key-value data store. Every file content is a <strong>blob</strong>, every
+          directory listing is a <strong>tree</strong>, and every snapshot metadata record is a
+          <strong>commit</strong>—each named by a 40-character SHA-1 digest. Running <code
+            class="inline-code">git branch</code> simply calls <code class="inline-code">update-ref</code> to write a
+          commit SHA-1 into <code class="inline-code">.git/refs/heads/</code>, while <code
+            class="inline-code">HEAD</code> records which branch you are currently on.
+        </p>
+        <p class="prose">
+          Initially, Git writes each object as a zlib-compressed "loose" file. If you have two nearly identical
+          22,054-byte files (each ~7 KB loose), storing both in full wastes space. Running <code
+            class="inline-code">git gc</code>—or pushing to a remote using the Smart Protocol—packs objects into a
+          binary <strong>packfile</strong>, storing one full object and only the delta for the other.
+        </p>
+
+        <!-- Interactive Lab 6A: .git/ Object Inspector -->
+        <div class="lab-panel" aria-label="Interactive Git Internals Object Database Inspector">
+          <div class="lab-header">
+            <div>
+              <span class="kicker">Plumbing Inspector</span>
+              <h3 class="subhead" style="margin: 0;">Explore <code class="inline-code">.git/</code> References, Commits,
+                Trees &amp; Blobs</h3>
+            </div>
+            <span class="tag">SHA-1 Content-Addressed</span>
+          </div>
+
+          <div class="internals-grid">
+            <ul class="obj-list" id="internals-list" aria-label="Git internal objects"></ul>
+            <div class="layer" style="background: var(--background); border: var(--rule);" id="internals-inspector">
+            </div>
+          </div>
+        </div>
+
+        <!-- Interactive Lab 6B: Packfile Compression Chart & Toggle -->
+        <div class="lab-panel" aria-label="Packfile vs Loose Object Compression Simulator">
+          <div class="lab-header">
+            <div>
+              <span class="kicker">Storage Efficiency</span>
+              <h3 class="subhead" style="margin: 0;">Loose Objects vs. Binary Packfile (<code
+                  class="inline-code">git gc</code>)</h3>
+            </div>
+            <div class="btn-row">
+              <button type="button" class="btn btn-compact btn-primary" id="btn-run-gc" onclick="togglePackfile()">Run
+                git gc (Pack Objects)</button>
+            </div>
+          </div>
+
+          <div class="svg-stage">
+            <svg id="packfile-svg" viewBox="0 0 760 190" aria-labelledby="packfile-svg-title">
+              <title id="packfile-svg-title">Bar chart comparing raw size, loose zlib objects, and packed delta packfile
+                size</title>
+            </svg>
+          </div>
+
+          <div class="metric-grid" id="packfile-metrics"></div>
+        </div>
+
+        <!-- Programmatic Git APIs -->
+        <div>
+          <span class="kicker" style="display: block; margin-bottom: var(--space-sm);">Embedding Git
+            Programmatically</span>
+          <div class="card-grid">
+            <div class="layer">
+              <span class="tag">C Library</span>
+              <h3 class="subhead" style="margin-top: var(--space-sm);">libgit2</h3>
+              <p class="caption">Opens repositories via <code class="inline-code">git_repository</code> handles in
+                memory, reading <code class="inline-code">git_commit_author</code> and <code
+                  class="inline-code">git_commit_tree_id</code> with explicit cleanup.</p>
+            </div>
+            <div class="layer">
+              <span class="tag">JVM / Java</span>
+              <h3 class="subhead" style="margin-top: var(--space-sm);">JGit</h3>
+              <p class="caption">Pure Java implementation with standard Javadoc integration across JVM IDEs and
+                documented cookbook recipes.</p>
+            </div>
+            <div class="layer">
+              <span class="tag">Golang</span>
+              <h3 class="subhead" style="margin-top: var(--space-sm);">go-git</h3>
+              <p class="caption">Pure Go implementation with zero native dependencies—safe from manual memory errors and
+                transparent to Go CPU/memory profilers.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <footer class="source-footer">
+        <p style="margin: 0 0 var(--space-xs) 0;">
+          <strong>Sources &amp; Grounding:</strong> Grounded in excerpts from <em>Pro Git</em> (Scott Chacon &amp; Ben
+          Straub, <code class="inline-code">progit.pdf</code>), covering snapshot architecture, configuration,
+          staging/stashing, branching and merge conflicts, interactive rebase, <code
+            class="inline-code">git-filter-repo</code>, distributed workflows, hooks, VCS bridges, and Git internals.
+        </p>
+        <p class="caption">All diagrams, simulations, and object hash inspections run locally in your browser.</p>
+      </footer>
+    </main>
+  </div>
+
+  <script>
+    /* =========================================================================
+       SECTION 01: SNAPSHOT VS DELTA & .GITIGNORE TESTER
+       ========================================================================= */
+    let storageMode = 'snapshot';
+    let selectedVer = 5;
+
+    const versionsData = [
+      { v: 1, files: { A: 'A', B: 'B', C: 'C' }, delta: ['A', 'B', 'C'] },
+      { v: 2, files: { A: 'A1', B: 'B', C: 'C1' }, delta: ['Δ1', '—', 'Δ1'] },
+      { v: 3, files: { A: 'A1', B: 'B', C: 'C2' }, delta: ['—', '—', 'Δ2'] },
+      { v: 4, files: { A: 'A1', B: 'B1', C: 'C2' }, delta: ['—', 'Δ1', '—'] },
+      { v: 5, files: { A: 'A1', B: 'B2', C: 'C2' }, delta: ['—', 'Δ2', '—'] }
+    ];
+
+    function setStorageMode(mode) {
+      storageMode = mode;
+      const snapBtn = document.getElementById('tab-git-snap');
+      const deltaBtn = document.getElementById('tab-other-delta');
+      if (snapBtn && deltaBtn) {
+        snapBtn.classList.toggle('is-active', mode === 'snapshot');
+        snapBtn.setAttribute('aria-selected', mode === 'snapshot' ? 'true' : 'false');
+        deltaBtn.classList.toggle('is-active', mode === 'delta');
+        deltaBtn.setAttribute('aria-selected', mode === 'delta' ? 'true' : 'false');
+      }
+      renderStorageDiagram();
+    }
+
+    function selectVersion(v) {
+      selectedVer = v;
+      for (let i = 1; i <= 5; i++) {
+        const b = document.getElementById('ver-btn-' + i);
+        if (b) {
+          b.className = 'btn btn-compact ' + (i === v ? 'btn-primary' : 'btn-secondary');
+        }
+      }
+      renderStorageDiagram();
+    }
+
+    function renderStorageDiagram() {
+      const svg = document.getElementById('storage-svg');
+      const expl = document.getElementById('storage-explanation');
+      if (!svg || !expl) return;
+
+      const colX = [50, 195, 340, 485, 630];
+      const rowY = [65, 118, 171];
+      const fileKeys = ['A', 'B', 'C'];
+      let html = '';
+
+      // Column headers
+      for (let i = 0; i < 5; i++) {
+        const ver = i + 1;
+        const active = ver === selectedVer;
+        const fillHead = active ? 'var(--primary)' : 'var(--on-surface-variant)';
+        html += `<text x="${colX[i] + 40}" y="26" text-anchor="middle" font-family="var(--font-label)" font-size="12" font-weight="${active ? '600' : '400'}" fill="${fillHead}">VERSION ${ver}</text>`;
+        if (active) {
+          html += `<rect x="${colX[i] - 8}" y="36" width="96" height="175" fill="var(--primary-tint)" stroke="var(--primary)" stroke-width="1.5" />`;
+        }
+      }
+
+      // Row labels
+      for (let r = 0; r < 3; r++) {
+        html += `<text x="16" y="${rowY[r] + 22}" font-family="var(--font-label)" font-size="12" font-weight="600" fill="var(--on-surface)">File ${fileKeys[r]}</text>`;
+      }
+
+      if (storageMode === 'snapshot') {
+        // Draw dashed links for unchanged files and solid boxes for new snapshots
+        const seen = { A: 'A', B: 'B', C: 'C' };
+        for (let i = 0; i < 5; i++) {
+          const d = versionsData[i];
+          const isTarget = d.v === selectedVer;
+          for (let r = 0; r < 3; r++) {
+            const k = fileKeys[r];
+            const val = d.files[k];
+            const changed = (i === 0) || (val !== seen[k]);
+            seen[k] = val;
+
+            const x = colX[i];
+            const y = rowY[r];
+            if (changed) {
+              const strokeCol = isTarget ? 'var(--primary)' : 'var(--on-surface)';
+              const boxFill = isTarget ? 'var(--primary)' : 'var(--surface-container)';
+              const txtFill = isTarget ? 'var(--on-primary)' : 'var(--on-surface)';
+              html += `<rect x="${x}" y="${y}" width="80" height="34" fill="${boxFill}" stroke="${strokeCol}" stroke-width="1.5" />`;
+              html += `<text x="${x + 40}" y="${y + 21}" text-anchor="middle" font-family="var(--font-label)" font-size="13" font-weight="600" fill="${txtFill}">${val}</text>`;
+            } else {
+              // Reference link back
+              html += `<line x1="${x}" y1="${y + 17}" x2="${x - 65}" y2="${y + 17}" stroke="var(--outline)" stroke-width="1.2" stroke-dasharray="3 3" />`;
+              html += `<rect x="${x}" y="${y}" width="80" height="34" fill="var(--background)" stroke="var(--outline)" stroke-width="1" stroke-dasharray="3 3" />`;
+              html += `<text x="${x + 40}" y="${y + 21}" text-anchor="middle" font-family="var(--font-label)" font-size="12" fill="var(--on-surface-variant)">→ ${val}</text>`;
+            }
+          }
+        }
+        const cur = versionsData[selectedVer - 1].files;
+        expl.innerHTML = `<p class="notice-title">Git Snapshot Model — Version ${selectedVer}</p>
+          <p class="caption">Commit ${selectedVer} links directly to snapshot <code class="inline-code">[${cur.A}, ${cur.B}, ${cur.C}]</code>. Unchanged files use dashed pointers back to earlier identical blobs, so switching branches or inspecting any version is instantaneous.</p>`;
+      } else {
+        // Delta model: base + patches
+        for (let i = 0; i < 5; i++) {
+          const d = versionsData[i];
+          const inChain = d.v <= selectedVer;
+          for (let r = 0; r < 3; r++) {
+            const label = d.delta[r];
+            const x = colX[i];
+            const y = rowY[r];
+            if (i > 0 && label !== '—') {
+              html += `<line x1="${x}" y1="${y + 17}" x2="${x - 65}" y2="${y + 17}" stroke="${inChain ? 'var(--data-2)' : 'var(--outline-variant)'}" stroke-width="1.5" />`;
+            }
+            if (label === '—') {
+              html += `<line x1="${x}" y1="${y + 17}" x2="${x + 80}" y2="${y + 17}" stroke="${inChain ? 'var(--outline)' : 'var(--outline-variant)'}" stroke-width="1" stroke-dasharray="2 3" />`;
+            } else {
+              const fill = inChain ? 'var(--surface-container-high)' : 'var(--background)';
+              const stroke = inChain ? 'var(--data-2)' : 'var(--outline-variant)';
+              html += `<rect x="${x}" y="${y}" width="80" height="34" fill="${fill}" stroke="${stroke}" stroke-width="1.5" />`;
+              html += `<text x="${x + 40}" y="${y + 21}" text-anchor="middle" font-family="var(--font-label)" font-size="13" fill="var(--on-surface)">${label}</text>`;
+            }
+          }
+        }
+        expl.innerHTML = `<p class="notice-title">Traditional Delta Model — Reconstructing Version ${selectedVer}</p>
+          <p class="caption">To build Version ${selectedVer}, a delta VCS starts from the base files (Version 1) and applies every patch <code class="inline-code">Δ</code> along the highlighted chain up to Version ${selectedVer}.</p>`;
+      }
+
+      svg.innerHTML = html;
+    }
+
+    function testPresetIgnore(path) {
+      const inp = document.getElementById('ignore-file-input');
+      if (inp) {
+        inp.value = path;
+        evaluateIgnoreInput();
+      }
+    }
+
+    function evaluateIgnoreInput() {
+      const inp = document.getElementById('ignore-file-input');
+      const res = document.getElementById('ignore-result');
+      if (!inp || !res) return;
+
+      const val = inp.value.trim();
+      if (!val) {
+        res.innerHTML = `<div class="notice"><p class="notice-title">Enter a file path</p><p class="caption">Type a filename like <code class="inline-code">main.o</code> or <code class="inline-code">src/hello.rb</code> to test against <code class="inline-code">.gitignore</code>.</p></div>`;
+        return;
+      }
+
+      let matchedRule = null;
+      if (/\.[oa]$/.test(val)) matchedRule = '*.[oa] (object or archive build artifact)';
+      else if (/~$/.test(val)) matchedRule = '*~ (temporary editor backup file)';
+      else if (/^log\//.test(val)) matchedRule = 'log/ (ignored log directory)';
+
+      if (matchedRule) {
+        res.innerHTML = `<div class="notice notice-success">
+          <p class="notice-title"><span class="tag tag-neutral">IGNORED</span> &nbsp;<code>${escapeHtml(val)}</code></p>
+          <p class="caption">Matched rule: <code class="inline-code">${matchedRule}</code>. Git will neither auto-add nor report this file as untracked.</p>
+        </div>`;
+      } else {
+        res.innerHTML = `<div class="notice">
+          <p class="notice-title"><span class="tag">TRACKABLE</span> &nbsp;<code>${escapeHtml(val)}</code></p>
+          <p class="caption">No <code class="inline-code">.gitignore</code> pattern matched. Git will show this file as untracked or modified in <code class="inline-code">git status</code>.</p>
+        </div>`;
+      }
+    }
+
+    /* =========================================================================
+       SECTION 02: THREE-AREA WORKBENCH (WORKING, STAGING, REPO, STASH)
+       ========================================================================= */
+    let wbFiles = [];
+    let wbCommits = [];
+    let wbStash = [];
+    let wbLastCmd = '';
+
+    function resetWorkbench() {
+      wbFiles = [
+        { name: 'index.html', tracked: true, status: 'staged', note: 'Header navigation updated' },
+        { name: 'lib/simplegit.rb', tracked: true, status: 'modified', note: 'Added log helper method' },
+        { name: 'hello.rb', tracked: true, status: 'clean', note: 'Committed in HEAD' },
+        { name: 'notes.txt', tracked: false, status: 'untracked', note: 'New untracked scratchpad' }
+      ];
+      wbCommits = [
+        { hash: 'cac0cab', msg: 'Initial snapshot with hello.rb and simplegit.rb' }
+      ];
+      wbStash = [];
+      wbLastCmd = '$ git status';
+      renderWorkbench();
+    }
+
+    function stageFile(idx) {
+      if (!wbFiles[idx]) return;
+      wbFiles[idx].tracked = true;
+      wbFiles[idx].status = 'staged';
+      wbLastCmd = '$ git add ' + wbFiles[idx].name;
+      renderWorkbench();
+    }
+
+    function unstageFile(idx) {
+      if (!wbFiles[idx]) return;
+      wbFiles[idx].status = 'modified';
+      wbLastCmd = '$ git reset HEAD ' + wbFiles[idx].name;
+      renderWorkbench();
+    }
+
+    function modifyCleanFile(idx) {
+      if (!wbFiles[idx]) return;
+      wbFiles[idx].status = 'modified';
+      wbLastCmd = '$ vim ' + wbFiles[idx].name + '  # edited working file';
+      renderWorkbench();
+    }
+
+    function runCommit(skipStaging) {
+      const msgEl = document.getElementById('commit-msg-input');
+      const msg = msgEl && msgEl.value.trim() ? msgEl.value.trim() : 'Snapshot update';
+
+      let committedNames = [];
+      if (skipStaging) {
+        wbFiles.forEach(function (f) {
+          if (f.tracked && (f.status === 'modified' || f.status === 'staged')) {
+            f.status = 'clean';
+            committedNames.push(f.name);
+          }
+        });
+        wbLastCmd = '$ git commit -a -m "' + msg + '"';
+      } else {
+        wbFiles.forEach(function (f) {
+          if (f.status === 'staged') {
+            f.status = 'clean';
+            committedNames.push(f.name);
+          }
+        });
+        wbLastCmd = '$ git commit -m "' + msg + '"';
+      }
+
+      if (committedNames.length === 0) {
+        wbLastCmd += '\nnothing to commit (stage files with git add, or use git commit -a on tracked edits)';
+      } else {
+        const fakeHash = Math.random().toString(16).slice(2, 9);
+        wbCommits.unshift({ hash: fakeHash, msg: msg + ' [' + committedNames.join(', ') + ']' });
+      }
+      renderWorkbench();
+    }
+
+    function runStash() {
+      const dirty = wbFiles.filter(function (f) { return f.status === 'staged' || f.status === 'modified'; });
+      if (dirty.length === 0) {
+        wbLastCmd = '$ git stash\nNo local changes to save';
+        renderWorkbench();
+        return;
+      }
+      const snapshot = dirty.map(function (f) {
+        return { name: f.name, prevStatus: f.status };
+      });
+      wbStash.unshift(snapshot);
+      wbFiles.forEach(function (f) {
+        if (f.status === 'staged' || f.status === 'modified') {
+          f.status = 'clean';
+        }
+      });
+      wbLastCmd = '$ git stash\nSaved working directory and index state WIP on main: ' + wbCommits[0].hash;
+      renderWorkbench();
+    }
+
+    function runStashPop() {
+      if (wbStash.length === 0) {
+        wbLastCmd = '$ git stash pop\nNo stash entries found.';
+        renderWorkbench();
+        return;
+      }
+      const popped = wbStash.shift();
+      popped.forEach(function (item) {
+        const found = wbFiles.find(function (f) { return f.name === item.name; });
+        if (found) found.status = item.prevStatus;
+      });
+      wbLastCmd = '$ git stash pop\nRestored dirty state from stash@{0}';
+      renderWorkbench();
+    }
+
+    function renderWorkbench() {
+      const wEl = document.getElementById('list-working');
+      const sEl = document.getElementById('list-staging');
+      const rEl = document.getElementById('list-repo');
+      const tEl = document.getElementById('workbench-terminal');
+      if (!wEl || !sEl || !rEl || !tEl) return;
+
+      let wHtml = '';
+      let sHtml = '';
+      const stagedList = [];
+      const modifiedList = [];
+      const untrackedList = [];
+
+      wbFiles.forEach(function (f, idx) {
+        if (f.status === 'modified' || f.status === 'untracked') {
+          if (f.status === 'modified') modifiedList.push(f.name);
+          else untrackedList.push(f.name);
+
+          const tagCls = f.status === 'modified' ? 'tag' : 'tag tag-neutral';
+          wHtml += `<div class="file-row">
+            <div class="file-row-top">
+              <code>${escapeHtml(f.name)}</code>
+              <span class="${tagCls}">${f.status}</span>
+            </div>
+            <div class="btn-row">
+              <button type="button" class="btn btn-compact btn-secondary" onclick="stageFile(${idx})">git add</button>
+            </div>
+          </div>`;
+        } else if (f.status === 'staged') {
+          stagedList.push(f.name);
+          sHtml += `<div class="file-row">
+            <div class="file-row-top">
+              <code>${escapeHtml(f.name)}</code>
+              <span class="tag tag-success">staged</span>
+            </div>
+            <div class="btn-row">
+              <button type="button" class="btn btn-compact btn-ghost" onclick="unstageFile(${idx})">Unstage</button>
+            </div>
+          </div>`;
+        } else {
+          wHtml += `<div class="file-row">
+            <div class="file-row-top">
+              <code>${escapeHtml(f.name)}</code>
+              <span class="tag tag-neutral">clean</span>
+            </div>
+            <div class="btn-row">
+              <button type="button" class="btn btn-compact btn-ghost" onclick="modifyCleanFile(${idx})">Edit file</button>
+            </div>
+          </div>`;
+        }
+      });
+
+      if (!sHtml) {
+        sHtml = `<p class="caption" style="padding-top: var(--space-sm); border-top: var(--rule);">Staging area is empty. Click <strong>git add</strong> on a working file or use <strong>git commit -a</strong>.</p>`;
+      }
+
+      let rHtml = '';
+      wbCommits.slice(0, 3).forEach(function (c, i) {
+        rHtml += `<div class="file-row">
+          <div class="file-row-top">
+            <code>${c.hash}</code>
+            ${i === 0 ? '<span class="tag">HEAD</span>' : ''}
+          </div>
+          <span class="caption">${escapeHtml(c.msg)}</span>
+        </div>`;
+      });
+      rHtml += `<div class="file-row">
+        <div class="file-row-top">
+          <span class="kicker">Stash Stack</span>
+          <span class="tag tag-neutral">${wbStash.length} saved</span>
+        </div>
+      </div>`;
+
+      wEl.innerHTML = wHtml;
+      sEl.innerHTML = sHtml;
+      rEl.innerHTML = rHtml;
+
+      // Build Pro Git style status printout
+      let statusLines = [wbLastCmd, '', 'On branch main'];
+      if (stagedList.length > 0) {
+        statusLines.push('Changes to be committed:');
+        statusLines.push('  (use "git reset HEAD <file>..." to unstage)');
+        stagedList.forEach(function (n) { statusLines.push('        modified:   ' + n); });
+      }
+      if (modifiedList.length > 0) {
+        statusLines.push('Changes not staged for commit:');
+        statusLines.push('  (use "git add <file>..." to update what will be committed)');
+        modifiedList.forEach(function (n) { statusLines.push('        modified:   ' + n); });
+      }
+      if (untrackedList.length > 0) {
+        statusLines.push('Untracked files:');
+        untrackedList.forEach(function (n) { statusLines.push('        ' + n); });
+      }
+      if (stagedList.length === 0 && modifiedList.length === 0 && untrackedList.length === 0) {
+        statusLines.push('nothing to commit, working tree clean');
+      }
+      tEl.textContent = statusLines.join('\n');
+    }
+
+    /* =========================================================================
+       SECTION 03: BRANCHING, HEAD & MERGE CONFLICT SIMULATOR
+       ========================================================================= */
+    let brState = {};
+
+    function resetBranchSim() {
+      brState = {
+        step: 0,
+        head: 'main',
+        iss53Created: false,
+        iss53Commit: false,
+        hotfixCommit: false,
+        conflictOpen: false,
+        merged: false,
+        iss53Deleted: false,
+        log: '$ git log --oneline\nf30ab (HEAD -> main) Initial website footer baseline'
+      };
+      const cp = document.getElementById('conflict-panel');
+      if (cp) cp.style.display = 'none';
+      renderBranchSim();
+    }
+
+    function branchAction(action) {
+      if (action === 'checkout-iss53') {
+        brState.iss53Created = true;
+        brState.head = 'iss53';
+        brState.step = Math.max(brState.step, 1);
+        brState.log = '$ git checkout -b iss53\nSwitched to a new branch \'iss53\' (HEAD -> iss53)';
+      } else if (action === 'commit-iss53') {
+        if (!brState.iss53Created) brState.iss53Created = true;
+        brState.head = 'iss53';
+        brState.iss53Commit = true;
+        brState.step = Math.max(brState.step, 2);
+        brState.log = '$ git commit -a -m \'Create new footer [issue 53]\'\n[iss53 c2b9e] Create new footer [issue 53]\nThe iss53 branch pointer moved forward with HEAD.';
+      } else if (action === 'checkout-main') {
+        brState.head = 'main';
+        brState.step = Math.max(brState.step, 3);
+        brState.log = '$ git checkout main\nSwitched to branch \'main\' (HEAD -> main)';
+      } else if (action === 'commit-hotfix') {
+        brState.head = 'main';
+        brState.hotfixCommit = true;
+        brState.step = Math.max(brState.step, 4);
+        brState.log = '$ git commit -a -m \'Fix urgent production bug\'\n[main 3a087] Fix urgent production bug\nBranches have now diverged from common ancestor f30ab.';
+      } else if (action === 'merge-iss53') {
+        if (!brState.iss53Commit || !brState.hotfixCommit) {
+          brState.iss53Created = true;
+          brState.iss53Commit = true;
+          brState.hotfixCommit = true;
+        }
+        brState.head = 'main';
+        brState.conflictOpen = true;
+        brState.step = Math.max(brState.step, 5);
+        brState.log = '$ git merge iss53\nAuto-merging hello.rb\nCONFLICT (content): Merge conflict in hello.rb\nAutomatic merge failed; fix conflicts and then commit the result.';
+      } else if (action === 'delete-iss53') {
+        if (!brState.merged) {
+          brState.log = '$ git branch -d iss53\nerror: The branch \'iss53\' is not fully merged.\nResolve and commit the merge first (Step 5).';
+          renderBranchSim();
+          return;
+        }
+        brState.iss53Deleted = true;
+        brState.step = 6;
+        brState.log = '$ git branch -d iss53\nDeleted branch iss53 (was c2b9e).';
+      }
+      renderBranchSim();
+    }
+
+    function resolveConflict(choice) {
+      brState.conflictOpen = false;
+      brState.merged = true;
+      const lineMap = {
+        ours: `puts 'hola world'`,
+        theirs: `puts 'hello mundo'`,
+        combined: `puts 'hola mundo'`
+      };
+      brState.log = '$ git add hello.rb\n$ git commit -m "Merge branch \'iss53\' into main"\n[main e1d0799] Resolved conflict with: ' + lineMap[choice];
+      renderBranchSim();
+    }
+
+    function renderBranchSim() {
+      const svg = document.getElementById('branch-svg');
+      const term = document.getElementById('branch-terminal');
+      const cp = document.getElementById('conflict-panel');
+      if (!svg || !term) return;
+
+      if (cp) cp.style.display = brState.conflictOpen ? 'flex' : 'none';
+
+      let html = '';
+      // Base commits C0 -> C1 -> C2(f30ab)
+      const nodes = [
+        { id: '98ca9', x: 70, y: 80 },
+        { id: '34ac2', x: 185, y: 80 },
+        { id: 'f30ab', x: 300, y: 80 }
+      ];
+
+      // Edges for base
+      html += `<line x1="92" y1="80" x2="163" y2="80" stroke="var(--on-surface)" stroke-width="2" />`;
+      html += `<line x1="207" y1="80" x2="278" y2="80" stroke="var(--on-surface)" stroke-width="2" />`;
+
+      // Hotfix commit on main
+      if (brState.hotfixCommit) {
+        nodes.push({ id: '3a087', x: 440, y: 80 });
+        html += `<line x1="322" y1="80" x2="418" y2="80" stroke="var(--primary)" stroke-width="2" />`;
+      }
+
+      // iss53 commit
+      if (brState.iss53Commit) {
+        nodes.push({ id: 'c2b9e', x: 440, y: 165, branch: 'iss53' });
+        html += `<path d="M 322 80 C 365 80, 365 165, 418 165" fill="none" stroke="var(--data-2)" stroke-width="2" />`;
+      }
+
+      // Merge commit
+      if (brState.merged) {
+        nodes.push({ id: 'e1d07', x: 585, y: 80, merge: true });
+        html += `<line x1="462" y1="80" x2="563" y2="80" stroke="var(--primary)" stroke-width="2" />`;
+        html += `<path d="M 462 165 C 510 165, 520 80, 563 80" fill="none" stroke="var(--data-2)" stroke-width="2" />`;
+      }
+
+      // Draw commit nodes
+      nodes.forEach(function (n) {
+        const stroke = n.branch === 'iss53' ? 'var(--data-2)' : (n.merge ? 'var(--tertiary)' : 'var(--on-surface)');
+        const fill = n.merge ? 'var(--positive-bg)' : 'var(--background)';
+        html += `<rect x="${n.x - 24}" y="${n.y - 16}" width="48" height="32" fill="${fill}" stroke="${stroke}" stroke-width="2" />`;
+        html += `<text x="${n.x}" y="${n.y + 4}" text-anchor="middle" font-family="var(--font-label)" font-size="11" font-weight="600" fill="var(--on-surface)">${n.id}</text>`;
+      });
+
+      // Pointer badges: main
+      const mainX = brState.merged ? 585 : (brState.hotfixCommit ? 440 : 300);
+      html += `<rect x="${mainX - 30}" y="22" width="60" height="22" fill="var(--primary)" />`;
+      html += `<text x="${mainX}" y="37" text-anchor="middle" font-family="var(--font-label)" font-size="11" font-weight="600" fill="var(--on-primary)">main</text>`;
+      html += `<line x1="${mainX}" y1="44" x2="${mainX}" y2="64" stroke="var(--primary)" stroke-width="1.5" />`;
+
+      // Pointer badge: iss53
+      if (brState.iss53Created && !brState.iss53Deleted) {
+        const issX = brState.iss53Commit ? 440 : 300;
+        const issY = brState.iss53Commit ? 192 : 128;
+        const rectY = brState.iss53Commit ? 192 : 128;
+        if (!brState.iss53Commit) {
+          html += `<line x1="${issX}" y1="96" x2="${issX}" y2="128" stroke="var(--data-2)" stroke-width="1.5" />`;
+        } else {
+          html += `<line x1="${issX}" y1="181" x2="${issX}" y2="192" stroke="var(--data-2)" stroke-width="1.5" />`;
+        }
+        html += `<rect x="${issX - 30}" y="${rectY}" width="60" height="22" fill="var(--data-2)" />`;
+        html += `<text x="${issX}" y="${rectY + 15}" text-anchor="middle" font-family="var(--font-label)" font-size="11" font-weight="600" fill="var(--on-primary)">iss53</text>`;
+      }
+
+      // HEAD pointer indicator
+      const headIsIss = brState.head === 'iss53' && !brState.iss53Deleted;
+      const headX = headIsIss ? (brState.iss53Commit ? 440 : 300) + 64 : mainX + 64;
+      const headY = headIsIss ? (brState.iss53Commit ? 192 : 128) : 22;
+      html += `<rect x="${headX - 24}" y="${headY}" width="48" height="22" fill="var(--on-surface)" />`;
+      html += `<text x="${headX}" y="${headY + 15}" text-anchor="middle" font-family="var(--font-label)" font-size="11" font-weight="600" fill="var(--background)">HEAD</text>`;
+      html += `<line x1="${headX - 24}" y1="${headY + 11}" x2="${headX - 34}" y2="${headY + 11}" stroke="var(--on-surface)" stroke-width="1.5" />`;
+
+      svg.innerHTML = html;
+      term.textContent = brState.log;
+    }
+
+    /* =========================================================================
+       SECTION 04: INTERACTIVE REBASE SEQUENCER
+       ========================================================================= */
+    let rebaseQueue = [];
+
+    function resetRebase() {
+      rebaseQueue = [
+        { hash: 'f7f3f6d', msg: 'Change my name a bit', action: 'pick' },
+        { hash: '310154e', msg: 'Update README formatting and add blame', action: 'pick' },
+        { hash: 'a5f4a0d', msg: 'Add cat-file', action: 'pick' }
+      ];
+      renderRebaseList();
+      executeRebase();
+    }
+
+    function applyBookRebase() {
+      rebaseQueue = [
+        { hash: '310154e', msg: 'Update README formatting and add blame', action: 'pick' },
+        { hash: 'f7f3f6d', msg: 'Change my name a bit', action: 'pick' },
+        { hash: 'a5f4a0d', msg: 'Add cat-file', action: 'drop' }
+      ];
+      renderRebaseList();
+      executeRebase();
+    }
+
+    function moveRebaseItem(idx, dir) {
+      const target = idx + dir;
+      if (target < 0 || target >= rebaseQueue.length) return;
+      const tmp = rebaseQueue[idx];
+      rebaseQueue[idx] = rebaseQueue[target];
+      rebaseQueue[target] = tmp;
+      renderRebaseList();
+    }
+
+    function toggleRebaseAction(idx) {
+      if (!rebaseQueue[idx]) return;
+      rebaseQueue[idx].action = rebaseQueue[idx].action === 'pick' ? 'drop' : 'pick';
+      renderRebaseList();
+    }
+
+    function renderRebaseList() {
+      const el = document.getElementById('rebase-list');
+      if (!el) return;
+      let html = '';
+      rebaseQueue.forEach(function (item, idx) {
+        const dropped = item.action === 'drop';
+        html += `<div class="rebase-item ${dropped ? 'is-dropped' : ''}">
+          <button type="button" class="btn btn-compact ${dropped ? 'btn-danger' : 'btn-secondary'}" onclick="toggleRebaseAction(${idx})">
+            <code>${item.action}</code>
+          </button>
+          <div>
+            <code>${item.hash}</code>
+            <span style="margin-left: var(--space-sm);">${escapeHtml(item.msg)}</span>
+          </div>
+          <div class="btn-row">
+            <button type="button" class="btn btn-compact btn-ghost" onclick="moveRebaseItem(${idx}, -1)" ${idx === 0 ? 'disabled' : ''}>Up</button>
+            <button type="button" class="btn btn-compact btn-ghost" onclick="moveRebaseItem(${idx}, 1)" ${idx === rebaseQueue.length - 1 ? 'disabled' : ''}>Down</button>
+          </div>
+        </div>`;
+      });
+      el.innerHTML = html;
+    }
+
+    function executeRebase() {
+      const out = document.getElementById('rebase-output');
+      if (!out) return;
+      const kept = rebaseQueue.filter(function (i) { return i.action === 'pick'; });
+      const lines = ['$ git rebase -i HEAD~3', 'Rewinding branch to parent commit 9b21e4a…'];
+      if (kept.length === 0) {
+        lines.push('All commits dropped — branch points directly at 9b21e4a.');
+      } else {
+        kept.forEach(function (item, i) {
+          const newSha = (parseInt(item.hash.slice(0, 4), 16) + 17 * (i + 1)).toString(16).padStart(4, '0') + 'c' + (i + 2) + 'a';
+          lines.push('Replaying ' + item.hash + ' -> new commit ' + newSha + ': ' + item.msg);
+        });
+        lines.push('Successfully rebased and updated refs/heads/topic.');
+      }
+      out.textContent = lines.join('\n');
+    }
+
+    /* =========================================================================
+       SECTION 05: DISTRIBUTED WORKFLOWS & HOOKS / WEBHOOK SIMULATOR
+       ========================================================================= */
+    const workflowData = {
+      shared: {
+        title: 'Centralized / Shared Repository (GitLab)',
+        summary: 'Each team member assigned a Developer access level clones the same canonical repository and pushes branches directly.',
+        commands: `$ git clone server/namespace/project.git\n$ git fetch origin\n$ git merge origin/featureBee\n$ git push origin main`,
+        diagram: function () {
+          return `<rect x="290" y="25" width="180" height="52" fill="var(--primary)" />
+            <text x="380" y="48" text-anchor="middle" font-family="var(--font-label)" font-size="12" font-weight="600" fill="var(--on-primary)">Shared Origin Repo</text>
+            <text x="380" y="65" text-anchor="middle" font-family="var(--font-label)" font-size="10" fill="var(--primary-container)">Developer Push Access</text>
+            <rect x="70" y="125" width="180" height="48" fill="var(--surface-container)" stroke="var(--on-surface)" stroke-width="1.5" />
+            <text x="160" y="148" text-anchor="middle" font-family="var(--font-label)" font-size="12" font-weight="600" fill="var(--on-surface)">Jessica (Local)</text>
+            <text x="160" y="164" text-anchor="middle" font-family="var(--font-label)" font-size="10" fill="var(--on-surface-variant)">git fetch / merge</text>
+            <rect x="510" y="125" width="180" height="48" fill="var(--surface-container)" stroke="var(--on-surface)" stroke-width="1.5" />
+            <text x="600" y="148" text-anchor="middle" font-family="var(--font-label)" font-size="12" font-weight="600" fill="var(--on-surface)">Josie (Local)</text>
+            <text x="600" y="164" text-anchor="middle" font-family="var(--font-label)" font-size="10" fill="var(--on-surface-variant)">pushed featureBee</text>
+            <line x1="190" y1="125" x2="320" y2="77" stroke="var(--primary)" stroke-width="2" />
+            <line x1="570" y1="125" x2="440" y2="77" stroke="var(--data-2)" stroke-width="2" />
+            <text x="215" y="96" font-family="var(--font-label)" font-size="11" fill="var(--primary)">push / fetch</text>
+            <text x="500" y="96" font-family="var(--font-label)" font-size="11" fill="var(--data-2)">push featureBee</text>`;
+        }
+      },
+      manager: {
+        title: 'Integration-Manager Workflow (Fork & Pull Request)',
+        summary: 'Contributors have read access to the canonical repo and write access only to their own public fork, notifying the maintainer via a Pull Request or git request-pull.',
+        commands: `$ git push -u myfork featureA\n$ git request-pull origin/main myfork\n# Maintainer fetches myfork, tests locally, merges & pushes to Blessed Repo`,
+        diagram: function () {
+          return `<rect x="290" y="20" width="180" height="48" fill="var(--on-surface)" />
+            <text x="380" y="42" text-anchor="middle" font-family="var(--font-label)" font-size="12" font-weight="600" fill="var(--background)">Blessed Repository</text>
+            <text x="380" y="58" text-anchor="middle" font-family="var(--font-label)" font-size="10" fill="var(--outline)">Maintainer Only</text>
+            <rect x="60" y="130" width="190" height="48" fill="var(--surface-container)" stroke="var(--on-surface)" stroke-width="1.5" />
+            <text x="155" y="152" text-anchor="middle" font-family="var(--font-label)" font-size="12" font-weight="600" fill="var(--on-surface)">Developer Private</text>
+            <text x="155" y="168" text-anchor="middle" font-family="var(--font-label)" font-size="10" fill="var(--on-surface-variant)">git push -u myfork featureA</text>
+            <rect x="510" y="130" width="190" height="48" fill="var(--primary-tint)" stroke="var(--primary)" stroke-width="1.5" />
+            <text x="605" y="152" text-anchor="middle" font-family="var(--font-label)" font-size="12" font-weight="600" fill="var(--primary)">Developer Public Fork</text>
+            <text x="605" y="168" text-anchor="middle" font-family="var(--font-label)" font-size="10" fill="var(--on-surface-variant)">myfork/featureA</text>
+            <line x1="250" y1="154" x2="510" y2="154" stroke="var(--primary)" stroke-width="2" />
+            <text x="380" y="146" text-anchor="middle" font-family="var(--font-label)" font-size="11" fill="var(--primary)">1. push featureA</text>
+            <line x1="575" y1="130" x2="430" y2="68" stroke="var(--tertiary)" stroke-width="2" stroke-dasharray="4 3" />
+            <text x="548" y="96" font-family="var(--font-label)" font-size="11" fill="var(--tertiary)">2. Pull Request</text>`;
+        }
+      },
+      patch: {
+        title: 'Mailing-List & Email Patch Workflow (git format-patch)',
+        summary: 'Each commit on topicA becomes an mbox-formatted email message with the subject as the first line and the diff patch in the body, preserving full authorship.',
+        commands: `$ git checkout -b topicA\n$ git commit\n$ git format-patch origin/main\n# Generates 0001-*.patch mbox emails for mailing list review`,
+        diagram: function () {
+          return `<rect x="50" y="70" width="180" height="54" fill="var(--surface-container)" stroke="var(--on-surface)" stroke-width="1.5" />
+            <text x="140" y="94" text-anchor="middle" font-family="var(--font-label)" font-size="12" font-weight="600" fill="var(--on-surface)">topicA Commits</text>
+            <text x="140" y="112" text-anchor="middle" font-family="var(--font-label)" font-size="10" fill="var(--on-surface-variant)">git format-patch</text>
+            <rect x="290" y="70" width="180" height="54" fill="var(--primary-tint)" stroke="var(--primary)" stroke-width="1.5" />
+            <text x="380" y="94" text-anchor="middle" font-family="var(--font-label)" font-size="12" font-weight="600" fill="var(--primary)">mbox Patch Emails</text>
+            <text x="380" y="112" text-anchor="middle" font-family="var(--font-label)" font-size="10" fill="var(--on-surface-variant)">Subject + Patch Body</text>
+            <rect x="530" y="70" width="180" height="54" fill="var(--on-surface)" />
+            <text x="620" y="94" text-anchor="middle" font-family="var(--font-label)" font-size="12" font-weight="600" fill="var(--background)">Maintainer Apply</text>
+            <text x="620" y="112" text-anchor="middle" font-family="var(--font-label)" font-size="10" fill="var(--outline)">git am (preserves metadata)</text>
+            <line x1="230" y1="97" x2="290" y2="97" stroke="var(--primary)" stroke-width="2" />
+            <line x1="470" y1="97" x2="530" y2="97" stroke="var(--tertiary)" stroke-width="2" />`;
+        }
+      }
+    };
+
+    function setWorkflow(key) {
+      const tabs = {
+        shared: document.getElementById('wf-tab-shared'),
+        manager: document.getElementById('wf-tab-mgr'),
+        patch: document.getElementById('wf-tab-patch')
+      };
+      Object.keys(tabs).forEach(function (k) {
+        if (tabs[k]) {
+          tabs[k].classList.toggle('is-active', k === key);
+          tabs[k].setAttribute('aria-selected', k === key ? 'true' : 'false');
+        }
+      });
+
+      const data = workflowData[key];
+      const svg = document.getElementById('workflow-svg');
+      const det = document.getElementById('workflow-detail');
+      if (!data || !svg || !det) return;
+
+      svg.innerHTML = data.diagram();
+      det.innerHTML = `<div>
+          <h4 class="subhead" style="font-size: 1rem;">${escapeHtml(data.title)}</h4>
+          <p class="caption">${escapeHtml(data.summary)}</p>
+        </div>
+        <div class="terminal-box">${escapeHtml(data.commands)}</div>`;
+    }
+
+    function runHooksSim() {
+      const msgEl = document.getElementById('hook-msg');
+      const pathEl = document.getElementById('hook-path');
+      const lintEl = document.getElementById('hook-lint');
+      const outEl = document.getElementById('hook-results');
+      if (!msgEl || !pathEl || !lintEl || !outEl) return;
+
+      const msg = msgEl.value;
+      const path = pathEl.value;
+      const lint = lintEl.value;
+
+      // 1. Client pre-commit
+      let prePass = lint !== 'fail';
+      let preNote = '';
+      if (lint === 'pass') {
+        preNote = 'Exit 0: Code style and trailing whitespace clean. Commit created.';
+      } else if (lint === 'fail') {
+        preNote = 'Exit 1: Trailing whitespace detected. Commit aborted before message editor.';
+      } else {
+        preNote = 'Bypassed via --no-verify: Commit proceeded despite lint warning.';
+      }
+
+      // 2. Server update hook (check_directory_perms)
+      const permPass = path.indexOf('secrets') === -1;
+      const permNote = permPass
+        ? 'git rev-list verified path "' + path + '" is permitted for this user.'
+        : 'check_directory_perms rejected push: "' + path + '" is outside designated paths.';
+
+      // 3. Sinatra webhook (/Signed-off-by/)
+      const signedOff = /Signed-off-by/.test(msg);
+      const webState = signedOff ? 'success' : 'failure';
+      const webDesc = signedOff ? 'Successfully signed off!' : 'No signoff found.';
+
+      outEl.innerHTML = `
+        <div class="notice ${prePass ? 'notice-success' : 'notice-error'}">
+          <span class="kicker">1. Client pre-commit</span>
+          <p class="notice-title">${prePass ? 'Passed' : 'Aborted (Exit 1)'}</p>
+          <p class="caption">${escapeHtml(preNote)}</p>
+        </div>
+        <div class="notice ${permPass ? 'notice-success' : 'notice-error'}">
+          <span class="kicker">2. Server update hook</span>
+          <p class="notice-title">${permPass ? 'Push Accepted' : 'Push Rejected'}</p>
+          <p class="caption">${escapeHtml(permNote)}</p>
+        </div>
+        <div class="notice ${signedOff ? 'notice-success' : 'notice-error'}">
+          <span class="kicker">3. POST /payload Webhook</span>
+          <p class="notice-title">state: "${webState}"</p>
+          <p class="caption">${escapeHtml(webDesc)} (checked commit['message'] for /Signed-off-by/)</p>
+        </div>`;
+    }
+
+    /* =========================================================================
+       SECTION 06: GIT INTERNALS & PACKFILE COMPRESSION
+       ========================================================================= */
+    const internalObjects = [
+      {
+        id: 'head',
+        label: 'HEAD',
+        kind: 'Symbolic Ref',
+        path: '.git/HEAD',
+        content: `ref: refs/heads/test`,
+        explain: 'When you run git branch <branch>, Git inspects HEAD to find the SHA-1 of the current branch tip.'
+      },
+      {
+        id: 'ref',
+        label: 'refs/heads/test',
+        kind: 'Branch Ref',
+        path: '.git/refs/heads/test',
+        content: `cac0cab538b970a37ea1e769cbbde608743bc96d`,
+        explain: 'A 41-byte file written by git update-ref storing the SHA-1 hash of the latest commit on this branch.'
+      },
+      {
+        id: 'c2',
+        label: 'cac0cab… (Commit 2)',
+        kind: 'Commit Object',
+        path: '.git/objects/ca/c0cab538b970a37ea1e769cbbde608743bc96d',
+        content: `tree 3c4e9cd789d88d8d89c1073707c3585e41b0e614\nparent fdf4fc3344e67ab068f836878b6c4951e3b15f3d\nauthor Scott Chacon <schacon@example.com> 1243040974 -0700\n\nSecond commit`,
+        explain: 'Points to both the root tree snapshot and its parent commit (fdf4fc3…), forming the commit graph.'
+      },
+      {
+        id: 'c1',
+        label: 'fdf4fc3… (Commit 1)',
+        kind: 'Commit Object',
+        path: '.git/objects/fd/f4fc3344e67ab068f836878b6c4951e3b15f3d',
+        content: `tree d8329fc1cc938780ffdd9f94e0d364e0ea74f579\nauthor Scott Chacon <schacon@example.com> 1243040900 -0700\n\nFirst commit`,
+        explain: 'Root commit with no parent pointer. Every snapshot can be traced back to this initial tree.'
+      },
+      {
+        id: 'tree',
+        label: '3c4e9cd… (Root Tree)',
+        kind: 'Tree Object',
+        path: '.git/objects/3c/4e9cd789d88d8d89c1073707c3585e41b0e614',
+        content: `100644 blob b042a60ef7dff760008df33cee372b945b6e884e  hello.rb\n100644 blob 42812b7653c7b88933f8a9d6cad0ca16714b9bb3  test.txt`,
+        explain: 'Acts like a directory entry: maps file modes and filenames to SHA-1 blob objects.'
+      },
+      {
+        id: 'blob',
+        label: 'b042a60… (hello.rb)',
+        kind: 'Blob Object',
+        path: '.git/objects/b0/42a60ef7dff760008df33cee372b945b6e884e',
+        content: `#! /usr/bin/env ruby\ndef hello\n  puts 'hola mundo'\nend\nhello()`,
+        explain: 'Pure file content (22,054 bytes in Pro Git packfile example), stored without filename or timestamps.'
+      }
+    ];
+
+    let activeInternalId = 'head';
+    let isPacked = false;
+
+    function selectInternal(id) {
+      activeInternalId = id;
+      renderInternals();
+    }
+
+    function renderInternals() {
+      const listEl = document.getElementById('internals-list');
+      const inspEl = document.getElementById('internals-inspector');
+      if (!listEl || !inspEl) return;
+
+      let lHtml = '';
+      let activeObj = internalObjects[0];
+      internalObjects.forEach(function (obj) {
+        const active = obj.id === activeInternalId;
+        if (active) activeObj = obj;
+        lHtml += `<li>
+          <button type="button" class="obj-btn ${active ? 'is-active' : ''}" onclick="selectInternal('${obj.id}')">
+            <span>${escapeHtml(obj.label)}</span>
+            <span class="tag ${active ? '' : 'tag-neutral'}">${escapeHtml(obj.kind)}</span>
+          </button>
+        </li>`;
+      });
+      listEl.innerHTML = lHtml;
+
+      inspEl.innerHTML = `
+        <span class="kicker">${escapeHtml(activeObj.kind)} — ${escapeHtml(activeObj.path)}</span>
+        <p class="caption" style="margin: var(--space-xs) 0 var(--space-md) 0;">${escapeHtml(activeObj.explain)}</p>
+        <div class="terminal-box">${escapeHtml(activeObj.content)}</div>
+      `;
+    }
+
+    function togglePackfile() {
+      isPacked = !isPacked;
+      const btn = document.getElementById('btn-run-gc');
+      if (btn) {
+        btn.textContent = isPacked ? 'Revert to Loose Objects' : 'Run git gc (Pack Objects)';
+      }
+      renderPackfileChart();
+    }
+
+    function renderPackfileChart() {
+      const svg = document.getElementById('packfile-svg');
+      const met = document.getElementById('packfile-metrics');
+      if (!svg || !met) return;
+
+      // Exact sizes from Pro Git excerpt:
+      // Two nearly identical 22,054-byte objects -> 44,108 B raw
+      // Loose zlib compressed: ~7,000 B each -> ~14,000 B
+      // Packed (1 full base ~7,000 B + tiny delta ~400 B -> ~7,400 B)
+      const bars = [
+        { label: 'Uncompressed (2 × 22,054 B)', bytes: 44108, color: 'var(--data-context)', active: true },
+        { label: 'Loose zlib Objects (2 × ~7 KB)', bytes: 14000, color: isPacked ? 'var(--data-context)' : 'var(--primary)', active: !isPacked },
+        { label: 'Packfile after git gc (Base + Delta)', bytes: 7400, color: isPacked ? 'var(--tertiary)' : 'var(--outline-variant)', active: isPacked }
+      ];
+
+      const maxB = 45000;
+      const chartLeft = 240;
+      const chartWidth = 420;
+      let html = '';
+
+      // Baseline
+      html += `<line x1="${chartLeft}" y1="20" x2="${chartLeft}" y2="160" stroke="var(--on-surface)" stroke-width="1.5" />`;
+
+      bars.forEach(function (b, i) {
+        const y = 34 + i * 44;
+        const w = Math.max(8, Math.round((b.bytes / maxB) * chartWidth));
+        html += `<text x="${chartLeft - 12}" y="${y + 18}" text-anchor="end" font-family="var(--font-label)" font-size="11" fill="var(--on-surface)">${escapeHtml(b.label)}</text>`;
+        html += `<rect x="${chartLeft}" y="${y}" width="${w}" height="26" fill="${b.color}" />`;
+        html += `<text x="${chartLeft + w + 8}" y="${y + 17}" font-family="var(--font-label)" font-size="11" font-weight="600" fill="var(--on-surface)">${b.bytes.toLocaleString()} B</text>`;
+      });
+
+      svg.innerHTML = html;
+
+      const curBytes = isPacked ? '~7.4 KB' : '~14.0 KB';
+      const stateText = isPacked ? 'Packed (.pack + .idx)' : '2 Loose Objects';
+      const savings = isPacked ? '83% vs raw / 47% vs loose' : '68% vs raw (zlib only)';
+
+      met.innerHTML = `
+        <div class="metric-tile ${isPacked ? 'key-tile' : ''}">
+          <span class="kicker">Current Disk Format</span>
+          <span class="metric-value" style="font-size: 1.35rem;">${stateText}</span>
+          <span class="caption">${isPacked ? '1 full object + 1 binary delta' : 'Separate zlib files in .git/objects/'}</span>
+        </div>
+        <div class="metric-tile">
+          <span class="kicker">Total On-Disk Size</span>
+          <span class="metric-value">${curBytes}</span>
+          <span class="caption">From two 22,054 B source versions</span>
+        </div>
+        <div class="metric-tile">
+          <span class="kicker">Compression Ratio</span>
+          <span class="metric-value" style="font-size: 1.35rem;">${savings}</span>
+          <span class="caption">Triggered by git gc or Smart Protocol push</span>
+        </div>
+      `;
+    }
+
+    /* =========================================================================
+       UTILITIES & SCROLL SPY
+       ========================================================================= */
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function initScrollSpy() {
+      const sections = document.querySelectorAll('.chapter-section');
+      const links = document.querySelectorAll('.rail-link');
+      if (!sections.length || !links.length || typeof IntersectionObserver === 'undefined') return;
+
+      const obs = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          if (entry.isIntersecting) {
+            const id = entry.target.getAttribute('id');
+            links.forEach(function (lnk) {
+              lnk.classList.toggle('is-active', lnk.getAttribute('data-sec') === id);
+            });
+          }
+        });
+      }, { rootMargin: '-20% 0px -65% 0px', threshold: 0.05 });
+
+      sections.forEach(function (sec) { obs.observe(sec); });
+    }
+
+    /* Initialize all interactive modules on load */
+    (function initAll() {
+      renderStorageDiagram();
+      evaluateIgnoreInput();
+      resetWorkbench();
+      resetBranchSim();
+      resetRebase();
+      setWorkflow('shared');
+      runHooksSim();
+      renderInternals();
+      renderPackfileChart();
+      initScrollSpy();
+    })();
+  </script>
+</body>
+
+</html>

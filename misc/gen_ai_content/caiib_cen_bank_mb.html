@@ -1,0 +1,895 @@
+<!DOCTYPE html>
+<html lang="en" class="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CAIIB Central Banking - Module B Quiz (100 Questions)</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            navy: {
+              800: '#102447',
+              900: '#0a192f',
+              950: '#06101f',
+            },
+            royal: {
+              500: '#2563eb',
+              600: '#1d4ed8',
+              700: '#1e40af',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    html { font-family: 'Inter', system-ui, sans-serif; scroll-behavior: smooth; }
+    .fade-in { animation: fadeIn 0.25s ease-out; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    /* Custom scrollbar for navigator */
+    .custom-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
+    .custom-scroll::-webkit-scrollbar-track { background: transparent; }
+    .custom-scroll::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.45); border-radius: 9999px; }
+    .dark .custom-scroll::-webkit-scrollbar-thumb { background: rgba(100, 116, 139, 0.55); }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-navy-950 dark:text-slate-100 min-h-screen transition-colors duration-200">
+
+  <!-- Sticky Top Scoreboard & Navigation Bar -->
+  <header class="sticky top-0 z-40 bg-white/95 dark:bg-navy-900/95 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <!-- Brand / Title -->
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-navy-800 to-royal-600 text-white flex items-center justify-center font-extrabold text-sm shadow-md">
+            CB
+          </div>
+          <div>
+            <h1 class="text-sm sm:text-base font-bold leading-tight text-navy-900 dark:text-white">
+              CAIIB Central Banking – Module B
+            </h1>
+            <p class="text-xs text-slate-500 dark:text-slate-400">
+              Interactive 100-Question Exam Prep • Real-Time Check
+            </p>
+          </div>
+        </div>
+
+        <!-- Live Stats Pills -->
+        <div class="flex flex-wrap items-center gap-2 text-xs sm:text-sm font-semibold">
+          <span class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300" title="Total in current filter">
+            Total: <span id="stat-total">100</span>
+          </span>
+          <span class="px-2.5 py-1 rounded-lg bg-blue-50 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300">
+            Answered: <span id="stat-answered">0</span>
+          </span>
+          <span class="px-2.5 py-1 rounded-lg bg-emerald-50 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-300">
+            ✓ <span id="stat-correct">0</span>
+          </span>
+          <span class="px-2.5 py-1 rounded-lg bg-rose-50 dark:bg-rose-900/30 text-rose-700 dark:text-rose-300">
+            ✗ <span id="stat-incorrect">0</span>
+          </span>
+          <span class="px-2.5 py-1 rounded-lg bg-indigo-50 dark:bg-indigo-900/30 text-indigo-700 dark:text-indigo-300">
+            Accuracy: <span id="stat-accuracy">0%</span>
+          </span>
+
+          <!-- Dark / Light Mode Toggle -->
+          <button id="theme-toggle" type="button" aria-label="Toggle dark mode"
+            class="p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 transition">
+            <svg id="icon-sun" class="w-4 h-4 hidden dark:block text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <circle cx="12" cy="12" r="5"></circle>
+              <path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"></path>
+            </svg>
+            <svg id="icon-moon" class="w-4 h-4 block dark:hidden text-navy-800" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Progress Bar -->
+      <div class="mt-2.5 w-full h-2 bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden flex">
+        <div id="bar-correct" class="h-full bg-emerald-500 transition-all duration-300" style="width: 0%"></div>
+        <div id="bar-incorrect" class="h-full bg-rose-500 transition-all duration-300" style="width: 0%"></div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+
+    <!-- Control Toolbar: Unit Filters & Action Buttons -->
+    <section class="bg-white dark:bg-navy-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 shadow-sm mb-6">
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <!-- Unit Filter Buttons -->
+        <div class="flex flex-wrap gap-2" id="unit-filters">
+          <button data-unit="all" class="unit-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition bg-royal-600 text-white shadow-sm">
+            All Units (100)
+          </button>
+          <button data-unit="4" class="unit-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700">
+            Unit 4: RBI (40)
+          </button>
+          <button data-unit="5" class="unit-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700">
+            Unit 5: Indian Specific Issues (35)
+          </button>
+          <button data-unit="6" class="unit-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700">
+            Unit 6: Financial Inclusion (25)
+          </button>
+        </div>
+
+        <!-- Modes & Actions -->
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="btn-shuffle" class="px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 transition">
+            🔀 Shuffle
+          </button>
+          <button id="btn-mode-toggle" class="px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 transition">
+            Mode: Single Question
+          </button>
+          <button id="btn-review-filter" class="px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold border border-amber-300 dark:border-amber-700/60 bg-amber-50 dark:bg-amber-900/20 text-amber-800 dark:text-amber-300 hover:bg-amber-100 dark:hover:bg-amber-900/40 transition">
+            Review Wrong / Unanswered
+          </button>
+          <button id="btn-finish" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-navy-800 dark:bg-royal-600 text-white hover:bg-navy-900 dark:hover:bg-royal-700 transition shadow-sm">
+            Finish & Summary
+          </button>
+          <button id="btn-reset" class="px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold border border-rose-200 dark:border-rose-800/60 bg-rose-50 dark:bg-rose-900/20 text-rose-700 dark:text-rose-300 hover:bg-rose-100 dark:hover:bg-rose-900/40 transition">
+            Reset
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Quiz Workspace (Single Question Mode + Navigator) -->
+    <div id="quiz-container" class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <!-- Question Card Column -->
+      <div class="lg:col-span-8">
+        <div id="single-view" class="bg-white dark:bg-navy-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm p-5 sm:p-8 fade-in">
+          <!-- Dynamically rendered question -->
+        </div>
+
+        <!-- Review / All-List View -->
+        <div id="list-view" class="hidden space-y-5">
+          <!-- Dynamically rendered list -->
+        </div>
+      </div>
+
+      <!-- Sidebar Question Navigator -->
+      <aside class="lg:col-span-4 bg-white dark:bg-navy-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm p-5 lg:sticky lg:top-28">
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="text-sm font-bold text-navy-900 dark:text-white">Question Navigator</h2>
+          <span id="nav-count" class="text-xs font-medium text-slate-500 dark:text-slate-400">1 / 100</span>
+        </div>
+
+        <!-- Legend -->
+        <div class="flex flex-wrap gap-3 text-[11px] text-slate-600 dark:text-slate-400 mb-4 pb-3 border-b border-slate-100 dark:border-slate-800">
+          <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-emerald-500"></span> Correct</span>
+          <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-rose-500"></span> Incorrect</span>
+          <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-slate-200 dark:bg-slate-700"></span> Unanswered</span>
+          <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm ring-2 ring-royal-500 bg-transparent"></span> Current</span>
+        </div>
+
+        <!-- Grid of Question Numbers -->
+        <div id="navigator-grid" class="grid grid-cols-6 sm:grid-cols-8 lg:grid-cols-5 xl:grid-cols-6 gap-2 max-h-[380px] overflow-y-auto pr-1 custom-scroll">
+          <!-- Dynamically rendered buttons -->
+        </div>
+      </aside>
+    </div>
+
+    <!-- Final Summary Screen -->
+    <section id="summary-view" class="hidden max-w-4xl mx-auto bg-white dark:bg-navy-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-md p-6 sm:p-10 fade-in">
+      <!-- Dynamically rendered summary -->
+    </section>
+  </main>
+
+  <!-- Non-blocking Toast / Confirmation Modal (never uses alert/confirm) -->
+  <div id="modal-overlay" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-navy-900 rounded-2xl border border-slate-200 dark:border-slate-700 max-w-md w-full p-6 shadow-2xl fade-in">
+      <h3 id="modal-title" class="text-lg font-bold text-navy-900 dark:text-white mb-2">Confirm Action</h3>
+      <p id="modal-message" class="text-sm text-slate-600 dark:text-slate-300 mb-6"></p>
+      <div class="flex justify-end gap-3">
+        <button id="modal-cancel" class="px-4 py-2 rounded-xl text-sm font-semibold border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition">Cancel</button>
+        <button id="modal-confirm" class="px-4 py-2 rounded-xl text-sm font-semibold bg-rose-600 text-white hover:bg-rose-700 transition">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. COMPLETE 100-QUESTION BANK (CAIIB CENTRAL BANKING - MODULE B)
+    // =========================================================================
+    const UNIT_NAMES = {
+      4: 'Unit 4: Reserve Bank of India',
+      5: 'Unit 5: Central Banking: Indian Specific Issues',
+      6: 'Unit 6: Financial Inclusion and Development'
+    };
+
+    const QUESTION_BANK = [
+      // ---------------- UNIT 4: RESERVE BANK OF INDIA (Q1–Q40) ----------------
+      { id: 1, unit: 4, question: "In which year was the 'General Bank of Bengal and Bihar' set up on the suggestion of Warren Hastings?", options: ["1773", "1806", "1836", "1860"], correct: 0, explanation: "Set up in 1773 as the earliest known attempt with modern central banking characteristics." },
+      { id: 2, unit: 4, question: "Which was the first Presidency Bank to be established in India?", options: ["Bank of Bombay", "Bank of Madras", "Bank of Bengal (initially Bank of Calcutta, 1806)", "Imperial Bank of India"], correct: 2, explanation: "Initially set up as Bank of Calcutta in 1806 and renamed Bank of Bengal in 1809." },
+      { id: 3, unit: 4, question: "The Presidency Banks lost their privilege to issue notes in 1862 due to which Act?", options: ["RBI Act", "Paper Currency Act", "Indian Companies Act", "Banking Companies Act"], correct: 1, explanation: "The Paper Currency Act of 1862 vested the sole right to issue notes in the Government of India." },
+      { id: 4, unit: 4, question: "Which Commission (1913) proposed the amalgamation of the three Presidency Banks into the Imperial Bank of India?", options: ["Hilton Young Commission", "Chamberlain Commission", "Fowler Committee", "Narasimham Committee"], correct: 1, explanation: "The Royal Commission on Indian Finance and Currency (Chamberlain Commission, 1913) proposed the amalgamation, led by Keynes's scheme." },
+      { id: 5, unit: 4, question: "In which year was the Imperial Bank of India formed?", options: ["1913", "1921", "1926", "1935"], correct: 1, explanation: "Formed in 1921 by amalgamating the three Presidency Banks." },
+      { id: 6, unit: 4, question: "Which Commission recommended in 1926 the establishment of a central bank to be called the Reserve Bank of India?", options: ["Chamberlain Commission", "Hilton Young Commission", "Fowler Committee", "Gorwala Committee"], correct: 1, explanation: "The Royal Commission on Indian Currency and Finance (Hilton Young Commission, 1926) recommended ending the diarchy of currency and credit control." },
+      { id: 7, unit: 4, question: "When did the Reserve Bank of India Act, 1934 come into force?", options: ["April 1, 1935", "January 1, 1935", "January 1, 1949", "March 6, 1934"], correct: 1, explanation: "The RBI Act came into force on January 1, 1935, while RBI was inaugurated on April 1, 1935." },
+      { id: 8, unit: 4, question: "When was the Reserve Bank of India nationalized?", options: ["August 15, 1947", "January 1, 1949", "April 1, 1949", "July 19, 1969"], correct: 1, explanation: "Nationalized on January 1, 1949, under the RBI (Transfer to Public Ownership) Act, 1948." },
+      { id: 9, unit: 4, question: "The India Office Committee's Report (IOC, 1933) recommended setting up RBI as a:", options: ["Public sector bank", "Shareholders' bank", "Cooperative bank", "Joint venture with British banks"], correct: 1, explanation: "To eliminate apprehensions of political interference." },
+      { id: 10, unit: 4, question: "When was the Indian rupee delinked from the pound sterling?", options: ["1949", "1966", "Late September 1975", "March 1993"], correct: 2, explanation: "Delinked in late September 1975 and pegged to a basket of currencies until 1991." },
+      { id: 11, unit: 4, question: "When was Exchange Control first introduced in India under the Defence of India Rules?", options: ["September 3, 1939", "January 1, 1949", "June 1, 2000", "April 1, 1935"], correct: 0, explanation: "Introduced on September 3, 1939, on the outbreak of WWII to conserve non-sterling currencies." },
+      { id: 12, unit: 4, question: "When was the Banking Companies Act enacted, and when was it renamed the Banking Regulation Act?", options: ["1949 / 1966", "1934 / 1949", "1946 / 1955", "1949 / 1956"], correct: 0, explanation: "Passed in March 1949 and renamed the Banking Regulation Act in March 1966." },
+      { id: 13, unit: 4, question: "Which Section of the RBI Act, 1934 empowers the Central Government to give directions in public interest after consultation with the Governor?", options: ["Section 7", "Section 8", "Section 17", "Section 42"], correct: 0, explanation: "Section 7(1) empowers the Central Government to issue directions in public interest." },
+      { id: 14, unit: 4, question: "Who was the first Indian Governor of the Reserve Bank of India?", options: ["Sir Osborne Smith", "Sir C.D. Deshmukh", "Benegal Rama Rau", "I.G. Patel"], correct: 1, explanation: "Sir C.D. Deshmukh was appointed on August 11, 1943, and served till end-June 1949." },
+      { id: 15, unit: 4, question: "Where was the Central Office of RBI initially located before shifting permanently to Bombay in December 1937?", options: ["Delhi", "Madras", "Calcutta (Kolkata)", "Nagpur"], correct: 2, explanation: "Initially in Kolkata; shifted permanently to Bombay in December 1937." },
+      { id: 16, unit: 4, question: "Which two departments were created simultaneously with the establishment of RBI in 1935?", options: ["Inspection Dept & ACD", "Exchange Control & DEPR", "DGBA & DPSS", "MPD & FMRD"], correct: 0, explanation: "The Agricultural Credit Department (ACD) and Inspection Department were set up in 1935." },
+      { id: 17, unit: 4, question: "When were ad hoc Treasury bills completely phased out and replaced by Ways and Means Advances (WMA)?", options: ["September 9, 1994", "April 1, 1997 (agreement March 6, 1997)", "April 1, 2006", "January 1, 1999"], correct: 1, explanation: "Under the Second Supplemental Agreement of March 6, 1997, ad hoc T-bills were phased out effective April 1, 1997." },
+      { id: 18, unit: 4, question: "Under the FRBM Act, 2003, RBI participation in primary auctions of Government securities was discontinued with effect from:", options: ["April 1, 2003", "April 1, 2005", "April 1, 2006", "March 31, 2007"], correct: 2, explanation: "Discontinued effective April 1, 2006." },
+      { id: 19, unit: 4, question: "Which minimum value applies to customer transactions in Real Time Gross Settlement (RTGS)?", options: ["₹1,00,000", "₹2,00,000", "₹5,00,000", "No minimum"], correct: 1, explanation: "RTGS minimum is ₹2,00,000 with no upper ceiling; available 24x7x365 since Dec 14, 2020." },
+      { id: 20, unit: 4, question: "When was RTGS made available 24x7x365 in India?", options: ["March 2004", "December 16, 2019", "December 14, 2020", "April 1, 2021"], correct: 2, explanation: "Available 24x7x365 with effect from December 14, 2020." },
+      { id: 21, unit: 4, question: "How many major commercial banks were nationalized in 1969 and in 1980 respectively?", options: ["10 and 8", "14 and 6", "12 and 6", "14 and 4"], correct: 1, explanation: "14 large banks in 1969, followed by 6 more in 1980." },
+      { id: 22, unit: 4, question: "The Imperial Bank of India was transformed into the State Bank of India in:", options: ["July 1955", "January 1949", "April 1956", "July 1969"], correct: 0, explanation: "Transformed in July 1955 to extend branches across rural and semi-urban areas." },
+      { id: 23, unit: 4, question: "Which committee recommended the setting up of the Board for Financial Supervision (BFS) in 1994?", options: ["Tarapore Committee", "M. Narasimham Committee (1991)", "Rangarajan Committee", "Sodhani Committee"], correct: 1, explanation: "BFS was set up in 1994 on the recommendations of the Narasimham Committee (1991)." },
+      { id: 24, unit: 4, question: "How many times in a year must the RBI Central Board of Directors meet at a minimum?", options: ["4 times", "6 times (at least once a quarter)", "12 times", "2 times"], correct: 1, explanation: "At least 6 times each year and at least once in each quarter." },
+      { id: 25, unit: 4, question: "As per the RBI Act, 1934 (amended), how many Non-Official Directors are nominated by the Central Government (excluding the 4 from Local Boards)?", options: ["4", "8", "10", "12"], correct: 2, explanation: "1 Governor, up to 4 Deputy Governors, 4 Directors from Local Boards, 10 Non-Official Directors nominated by Central Govt, and 2 Government officials." },
+      { id: 26, unit: 4, question: "Which Chapter of the RBI Act, 1934 deals with the Central Banking Functions?", options: ["Chapter I", "Chapter II", "Chapter III (Sections 20–45)", "Chapter IV"], correct: 2, explanation: "Chapter III covers central banking functions like note issue, banker to govt, and CRR." },
+      { id: 27, unit: 4, question: "Under Section 42 of the RBI Act, 1934, what is the penal interest rate on the FIRST fortnight of shortfall in CRR?", options: ["2% above Bank Rate", "3% above Bank Rate", "5% above Bank Rate", "1% above Repo Rate"], correct: 1, explanation: "3% above Bank Rate for the first fortnight, rising to 5% above Bank Rate for subsequent fortnights." },
+      { id: 28, unit: 4, question: "Which Section of the RBI Act, 1934 defines the Bank Rate?", options: ["Section 22", "Section 42", "Section 49", "Section 54"], correct: 2, explanation: "Section 49 mandates publishing the standard rate (Bank Rate) at which RBI buys or rediscounts eligible bills." },
+      { id: 29, unit: 4, question: "Which two publications are statutory requirements of the Reserve Bank of India?", options: ["Annual Report & Report on Trend and Progress of Banking in India", "Report on Currency and Finance & Monthly Bulletin", "WSS & Handbook of Statistics", "Financial Stability Report & MPR"], correct: 0, explanation: "Annual Report and Report on Trend and Progress of Banking in India are statutory requirements." },
+      { id: 30, unit: 4, question: "Who must sign the Annual Accounts of RBI before transmittal to the Central Government?", options: ["Governor only", "Governor & Deputy Governors", "Governor, Deputy Governors & Chief Accounting Officer", "Finance Minister & Governor"], correct: 2, explanation: "Signed by Governor, Deputy Governors, and Chief Accounting Officer, certified by auditors, within 2 months of closing." },
+      { id: 31, unit: 4, question: "Which RBI department manages the principal deposit accounts of Central and State Governments at CAS, Nagpur?", options: ["DCM", "DGBA", "IDMD", "FMOD"], correct: 1, explanation: "Department of Government and Bank Accounts (DGBA) maintains principal accounts at CAS, Nagpur." },
+      { id: 32, unit: 4, question: "In which year was the Enforcement Department of RBI set up?", options: ["July 2009", "November 2014", "April 2017", "March 2005"], correct: 2, explanation: "Set up in April 2017 to separate enforcement action from regulatory/supervisory processes." },
+      { id: 33, unit: 4, question: "Which RBI department acts as the secretariat for the Monetary Policy Committee (MPC)?", options: ["DEPR", "FMRD", "MPD", "FSU"], correct: 2, explanation: "Monetary Policy Department (MPD) acts as secretariat to the MPC." },
+      { id: 34, unit: 4, question: "When was the Financial Stability Unit (FSU) of RBI established?", options: ["March 2005", "July 2009", "November 2014", "April 2017"], correct: 1, explanation: "Set up in July 2009 for macro-prudential surveillance and publishing Financial Stability Reports." },
+      { id: 35, unit: 4, question: "Who took over the computation and dissemination of the USD/INR reference rate from FMOD w.e.f. July 10, 2018?", options: ["CCIL", "FBIL (Financial Benchmarks India Pvt. Ltd.)", "NPCI", "SEBI"], correct: 1, explanation: "FBIL took over reference rate computation effective July 10, 2018." },
+      { id: 36, unit: 4, question: "Under the Payment and Settlement Systems Act, 2007, how often does the BPSS meet?", options: ["Monthly", "Quarterly", "Half-yearly", "Annually"], correct: 1, explanation: "The Board for Regulation and Supervision of Payment and Settlement Systems (BPSS) meets once every quarter." },
+      { id: 37, unit: 4, question: "What is the term of office for a member of a Local Board of RBI?", options: ["2 years", "3 years", "4 years", "5 years"], correct: 2, explanation: "Every Local Board member holds office for 4 years and is eligible for re-appointment." },
+      { id: 38, unit: 4, question: "Which Schedule of the RBI Act, 1934 lists the names of all Scheduled Banks?", options: ["First Schedule", "Second Schedule", "Third Schedule", "Fourth Schedule"], correct: 1, explanation: "Second Schedule lists Scheduled Banks; First Schedule specifies the four geographical areas." },
+      { id: 39, unit: 4, question: "Under Section 15 of FEMA, 1999, RBI is empowered to compound contraventions of all sections EXCEPT:", options: ["Section 3(a)", "Section 4", "Section 6", "Section 10"], correct: 0, explanation: "Section 3(a) deals with hawala transactions, which are compounded by the Directorate of Enforcement." },
+      { id: 40, unit: 4, question: "What is the name of the Reserve Bank's house journal published by HRMD?", options: ["Banking Chintan Anuchintan", "WITHOUT RESERVE", "RBI Bulletin", "Occasional Papers"], correct: 1, explanation: "'WITHOUT RESERVE' is the house journal published by HRMD; 'Banking Chintan Anuchintan' is the Hindi magazine by Rajbhasha Dept." },
+
+      // ---------------- UNIT 5: INDIAN SPECIFIC ISSUES (Q41–Q75) ----------------
+      { id: 41, unit: 5, question: "Which Part of the Banking Regulation Act, 1949 deals with the application of the Act to Co-operative banks?", options: ["Part II", "Part III", "Part IV", "Part V"], correct: 3, explanation: "Part V applies the BR Act to cooperative banks." },
+      { id: 42, unit: 5, question: "Under the Banking Regulation Act, 1949, which Section prohibits common directors among banks?", options: ["Section 10", "Section 16", "Section 19", "Section 20"], correct: 1, explanation: "Section 16 prohibits common directors among banking companies." },
+      { id: 43, unit: 5, question: "Which Section of the BR Act, 1949 governs licensing of banks by the Reserve Bank?", options: ["Section 21", "Section 22", "Section 23", "Section 24"], correct: 1, explanation: "Section 22 covers licensing of banks; Section 23 covers branch licensing." },
+      { id: 44, unit: 5, question: "Under Section 26 of the BR Act, 1949, within how many days of the close of the calendar year must banks submit a return of unclaimed deposits?", options: ["15 days", "30 days", "60 days", "90 days"], correct: 1, explanation: "Within 30 days of the close of each calendar year." },
+      { id: 45, unit: 5, question: "Which Section of the BR Act, 1949 empowers RBI to inspect the books and accounts of banks?", options: ["Section 29", "Section 35", "Section 36", "Section 45"], correct: 1, explanation: "Section 35 empowers RBI to inspect banks." },
+      { id: 46, unit: 5, question: "Under the BR Act, 1949, which Section restricts loans on the security of a bank's own shares?", options: ["Section 17", "Section 18", "Section 20", "Section 21"], correct: 2, explanation: "Section 20 prohibits loans on the security of a bank's own shares or unsecured loans to directors." },
+      { id: 47, unit: 5, question: "Which Section of the BR Act, 1949 requires the maintenance of cash reserve by non-scheduled banks?", options: ["Section 17", "Section 18", "Section 24", "Section 25"], correct: 1, explanation: "Section 18 deals with CRR for non-scheduled banks; Section 24 deals with SLR." },
+      { id: 48, unit: 5, question: "Who chaired the High-Level Committee on Balance of Payments (1993)?", options: ["S.S. Tarapore", "C. Rangarajan", "O.P. Sodhani", "M. Narasimham"], correct: 1, explanation: "C. Rangarajan chaired the 1993 Committee on Balance of Payments." },
+      { id: 49, unit: 5, question: "In which month and year did India achieve Current Account Convertibility by accepting Article VIII of the IMF Articles of Agreement?", options: ["March 1992", "March 1993", "August 1994", "June 2000"], correct: 2, explanation: "India accepted Article VIII in August 1994." },
+      { id: 50, unit: 5, question: "The Committee on Capital Account Convertibility (1997) was chaired by:", options: ["C. Rangarajan", "S.S. Tarapore", "Y.V. Reddy", "Bimal Jalan"], correct: 1, explanation: "S.S. Tarapore chaired the 1997 CAC Committee." },
+      { id: 51, unit: 5, question: "Which of the following was a major pre-condition laid down by the Tarapore Committee for Capital Account Convertibility?", options: ["Adequate foreign exchange reserves", "Mandated inflation target", "Minimal annual growth rate", "Fixed exchange rate"], correct: 1, explanation: "Three preconditions: fiscal consolidation, mandated inflation target, and strengthening of the financial system." },
+      { id: 52, unit: 5, question: "When did the Foreign Exchange Management Act (FEMA), 1999 come into force?", options: ["January 1, 1999", "June 1, 2000", "April 1, 2001", "December 1, 2007"], correct: 1, explanation: "Replaced FERA, 1973 with effect from June 1, 2000." },
+      { id: 53, unit: 5, question: "Under FEMA, 1999, within how many days must the compounding authority dispose of a compounding application?", options: ["90 days", "120 days", "180 days", "365 days"], correct: 2, explanation: "Within 180 days from receipt of application." },
+      { id: 54, unit: 5, question: "The Reserve Bank - Integrated Ombudsman Scheme (RB-IOS), 2021 integrates how many earlier Ombudsman schemes?", options: ["2", "3", "4", "5"], correct: 1, explanation: "Integrates Banking Ombudsman Scheme 2006, NBFC Ombudsman Scheme 2018, and Digital Transactions Ombudsman Scheme 2019." },
+      { id: 55, unit: 5, question: "Where has the Centralised Receipt and Processing Centre (CRPC) under the RB-IOS, 2021 been set up?", options: ["RBI Mumbai", "RBI New Delhi", "RBI Chandigarh", "RBI Nagpur"], correct: 2, explanation: "Set up at RBI, Chandigarh for physical and email complaints in any language." },
+      { id: 56, unit: 5, question: "Under RB-IOS, 2021, what is the maximum compensation an Ombudsman can award for consequential loss suffered by the complainant?", options: ["₹10 lakh", "₹20 lakh", "₹25 lakh", "₹50 lakh"], correct: 1, explanation: "Up to ₹20 lakh for consequential loss, plus up to ₹1 lakh for loss of time, expenses, and mental anguish." },
+      { id: 57, unit: 5, question: "Under RB-IOS, 2021, who is the Appellate Authority?", options: ["RBI Governor", "Deputy Governor in charge of CEPD", "Executive Director in charge of CEPD", "Principal Nodal Officer"], correct: 2, explanation: "Executive Director in-charge of Consumer Education and Protection Department (CEPD)." },
+      { id: 58, unit: 5, question: "Within what period must a complainant furnish a letter of acceptance of an Ombudsman Award before it lapses?", options: ["15 days", "30 days", "45 days", "60 days"], correct: 1, explanation: "Within 30 days from receipt of the copy of the Award." },
+      { id: 59, unit: 5, question: "Non-Scheduled Primary Co-operative Banks are covered under RB-IOS, 2021 if their deposit size is:", options: ["₹10 crore and above", "₹25 crore and above", "₹50 crore and above", "₹100 crore and above"], correct: 2, explanation: "Deposit size of ₹50 crore and above." },
+      { id: 60, unit: 5, question: "During the macroeconomic crisis of 1991, inflation (on an annualized basis) reached a peak of:", options: ["15%", "17%", "20%", "30%"], correct: 1, explanation: "Reached 17% by August 1991." },
+      { id: 61, unit: 5, question: "Which Committee (1981) originally suggested setting up special tribunals (DRTs) for recovery of dues to banks?", options: ["Narasimham Committee", "T. Tiwari Committee", "Vaghul Committee", "Chakravarty Committee"], correct: 1, explanation: "The T. Tiwari Committee (1981) recommended special tribunals; DRT Act was passed in 1993." },
+      { id: 62, unit: 5, question: "Under the RDDBFI/DRT Amendment Bill, 2016, what percentage of the debt due must a debtor deposit before filing an appeal at a DRT?", options: ["25%", "50%", "75%", "10%"], correct: 1, explanation: "50% of the amount of debt due." },
+      { id: 63, unit: 5, question: "When did the Government Securities Act replace the Public Debt Act, 1944?", options: ["April 1, 2006", "December 1, 2007", "January 1, 2008", "June 1, 2000"], correct: 1, explanation: "Came into force on December 1, 2007." },
+      { id: 64, unit: 5, question: "CBLO was discontinued w.e.f. November 5, 2018 and replaced by:", options: ["Call Money", "Tri-Party Repo", "Commercial Paper", "Reverse Repo"], correct: 1, explanation: "Replaced by Tri-Party Repo." },
+      { id: 65, unit: 5, question: "Which organization was established on July 12, 1982 as the apex refinancing institution for agriculture and rural development?", options: ["ARDC", "NABARD", "EXIM Bank", "NHB"], correct: 1, explanation: "NABARD was set up on July 12, 1982, merging ARDC, ACD, and RPCC." },
+      { id: 66, unit: 5, question: "On what date was IDBI transformed into IDBI Ltd. (later renamed IDBI Bank Limited in May 2008)?", options: ["July 1, 1964", "February 1976", "October 1, 2004", "May 7, 2008"], correct: 2, explanation: "Undertaking transferred to IDBI Ltd. effective October 1, 2004." },
+      { id: 67, unit: 5, question: "The Discount and Finance House of India (DFHI) was established in 1988 following recommendations of which Committee?", options: ["Banking Sector Reforms Committee", "Financial Sector Reforms Committee", "Committee on Monetary Reform (Chakravarty / Vaghul)", "External Sector Reforms Committee"], correct: 2, explanation: "Prof. Sukhamoy Chakravarty Committee on Monetary Reform and N. Vaghul Working Group." },
+      { id: 68, unit: 5, question: "Which entity was created when UTI was bifurcated in 2001/2003 to take over assets/liabilities of bail-out schemes?", options: ["UTI Bank", "SUUTI (Specified Undertaking of UTI)", "SBI Mutual Fund", "IDBI Trusteeship"], correct: 1, explanation: "Specified Undertaking of UTI (SUUTI) took over bail-out schemes." },
+      { id: 69, unit: 5, question: "On what date was the National Housing Bank (NHB) established under the NHB Act, 1987?", options: ["February 28, 1987", "July 9, 1988", "April 1, 1989", "January 1, 1988"], correct: 1, explanation: "NHB was set up on July 9, 1988, headquartered in New Delhi." },
+      { id: 70, unit: 5, question: "What is the main objective of the Clearing Corporation of India Ltd. (CCIL), set up in April 2001?", options: ["Retail payment clearing", "Exclusive clearing and settlement for Money, G-Sec, and Forex", "Credit rating", "Deposit insurance"], correct: 1, explanation: "Provides guaranteed clearing and settlement for Money, G-Sec, and Forex markets." },
+      { id: 71, unit: 5, question: "When was the Banking Codes and Standards Board of India (BCSBI) dissolved?", options: ["September 28, 2021", "March 31, 2020", "November 12, 2021", "January 1, 2022"], correct: 0, explanation: "BCSBI was dissolved w.e.f. September 28, 2021." },
+      { id: 72, unit: 5, question: "Why was the National Payments Corporation of India (NPCI) set up?", options: ["To protect banks from fraud", "As an apex umbrella institution for integrating all retail payment systems", "To monitor large value RTGS", "To redress grievances"], correct: 1, explanation: "Incorporated in Dec 2008 as a Section 25 company to serve as the umbrella organization for retail payments." },
+      { id: 73, unit: 5, question: "Which novel identifier is used by UPI for instant mobile-based fund transfers without entering account number or IFSC?", options: ["Account Number & bank details", "Virtual Payment Address (VPA)", "PAN & IFSC", "Swift Code"], correct: 1, explanation: "UPI uses a unique Virtual Payment Address (VPA)." },
+      { id: 74, unit: 5, question: "NARCL initially acquires NPAs with total secured outstanding exposure of ₹500 crore and above using what payment structure?", options: ["100% cash", "15% upfront cash and 85% Security Receipts (SRs)", "50% cash and 50% SRs", "10% cash and 90% bonds"], correct: 1, explanation: "15% upfront payment in cash and 85% in government-guaranteed Security Receipts." },
+      { id: 75, unit: 5, question: "What is the fifth All-India Financial Institution (AIFI) established through an Act in 2021 with ₹20,000 crore budgeted for infrastructure financing?", options: ["SIDBI", "NaBFID", "IDFC", "IIFCL"], correct: 1, explanation: "National Bank for Financing Infrastructure and Development (NaBFID), joining Exim Bank, NABARD, NHB, and SIDBI." },
+
+      // ---------------- UNIT 6: FINANCIAL INCLUSION (Q76–Q100) ----------------
+      { id: 76, unit: 6, question: "The UN's Capital Development Fund (UNCDF) reports evidence of financial inclusion contributing to:", options: ["Economic Growth", "Inflation control", "Industrial Growth", "Stabler financial systems"], correct: 3, explanation: "UNCDF highlights that financial inclusion contributes to stabler financial systems." },
+      { id: 77, unit: 6, question: "Financially included economic agents appear to be able to ride out which cycles pro-cyclically instead of counter-cyclically?", options: ["Inflation cycles", "Interest rate cycles", "Counter-cyclical buffers", "Growth cycles"], correct: 1, explanation: "Financially included agents ride out interest rate cycles pro-cyclically." },
+      { id: 78, unit: 6, question: "Dr. Raghuram Rajan characterised the impediments to financial inclusion using the acronym IIT. What does 'IIT' stand for?", options: ["Interest, Income, Taxes", "Information, Incentives, Transaction Costs", "Inclusion, Investment, Technology", "Infrastructure, Internet, Trust"], correct: 1, explanation: "Information, Incentives, and Transaction Costs." },
+      { id: 79, unit: 6, question: "What percentage of new branches are banks mandated to open in unbanked areas?", options: ["10%", "20%", "25%", "40%"], correct: 2, explanation: "25% of branches must be opened in unbanked areas." },
+      { id: 80, unit: 6, question: "Which mechanism allows banks that over-achieve priority sector targets to sell their excess to deficient banks?", options: ["CBLO", "Priority Sector Lending Certificates (PSLCs)", "Tri-Party Repo", "Securitization Bonds"], correct: 1, explanation: "PSLCs enable trading of over-achievement in priority sector lending." },
+      { id: 81, unit: 6, question: "Small Finance Banks (SFBs) are mandated to extend what percentage of their loans below ₹25 lakh?", options: ["50%", "60%", "75%", "40%"], correct: 2, explanation: "75% of SFB loans must be below ₹25 lakh to serve the excluded." },
+      { id: 82, unit: 6, question: "Which RBI-licensed platform helps MSMEs get immediate liquidity by discounting their trade receivables from large corporate buyers?", options: ["NACH", "TReDS (Trade Receivables Discounting System)", "APBS", "AEPS"], correct: 1, explanation: "TReDS automates discounting of MSME receivables on large buyers." },
+      { id: 83, unit: 6, question: "On October 16, 2022, how many Digital Banking Units (DBUs) were launched by the Prime Minister of India?", options: ["50", "75", "100", "150"], correct: 1, explanation: "75 DBUs in 75 districts across India." },
+      { id: 84, unit: 6, question: "Under simplified KYC norms for migrating customers, how can the current address be provided?", options: ["Gazetted officer signature required", "Self-certified by the account owner", "Registered rent agreement mandatory", "Not allowed"], correct: 1, explanation: "Only one document for permanent address is required; current address can be self-certified." },
+      { id: 85, unit: 6, question: "What is the 'impossible trinity' highlighted by Dr. Raghuram Rajan regarding lending regulations for the poor?", options: ["Cannot cap interest rates, prohibit collateral, and expect same loan access", "Cannot have low inflation, high growth, and fixed rupee", "Cannot have KYC, BCs, and digital banking", "Cannot have SHGs, MFIs, and RRBs"], correct: 0, explanation: "Limiting interest rates while prohibiting collateral without mandating lending cuts off credit access." },
+      { id: 86, unit: 6, question: "In June 2012, RBI advised banks to set up Financial Literacy Centres (FLCs) in all districts and hold outdoor camps at least:", options: ["Once a week", "Once a month", "Once a quarter", "Once a year"], correct: 1, explanation: "At least once a month by both FLCs and all rural branches." },
+      { id: 87, unit: 6, question: "What does the JAM trinity stand for?", options: ["Jan Dhan, Aadhaar, Mobile", "Joint Account, ATM, Microfinance", "Jan Suraksha, AEPS, Mudra", "Jan Dhan, API, MICR"], correct: 0, explanation: "Jan Dhan Yojana, Aadhaar, and Mobile phones." },
+      { id: 88, unit: 6, question: "When was the National Strategy for Financial Inclusion (NSFI) 2019–2024 released by RBI?", options: ["January 2020", "August 2020", "August 2021", "March 2019"], correct: 0, explanation: "NSFI 2019-24 was released in January 2020; NSFE 2020-25 in August 2020." },
+      { id: 89, unit: 6, question: "What was released by RBI in August 2021 to monitor the progress of financial inclusion policy initiatives?", options: ["NSFI", "NSFE", "Financial Inclusion Index (FI-Index)", "JAM Trinity"], correct: 2, explanation: "FI-Index was released in August 2021." },
+      { id: 90, unit: 6, question: "How many indicators form the basis of the RBI Financial Inclusion Index (FI-Index)?", options: ["50", "75", "97", "100"], correct: 2, explanation: "Based on 97 indicators covering Access, Usage, and Quality (scale 0 to 100)." },
+      { id: 91, unit: 6, question: "What are the three dimensions of the RBI FI-Index?", options: ["Growth, Stability, Equity", "Access, Usage, Quality", "Deposits, Credit, Insurance", "Rural, Urban, Semi-urban"], correct: 1, explanation: "Access (supply), Usage (demand), and Quality (inequality/literacy/protection)." },
+      { id: 92, unit: 6, question: "What was the value of the RBI FI-Index in March 2021 (up from 49.9 in March 2019)?", options: ["50.5", "53.1", "53.9", "60.1"], correct: 2, explanation: "Rose from 49.9 (Mar 2019) to 53.1 (Mar 2020) and 53.9 (Mar 2021)." },
+      { id: 93, unit: 6, question: "When were Financial Inclusion Plans (FIPs) introduced by the Reserve Bank of India?", options: ["2005", "2010", "2014", "2016"], correct: 1, explanation: "Introduced in 2010 for a planned, structured approach to financial inclusion." },
+      { id: 94, unit: 6, question: "At end-March 2021, Business Correspondent (BC) outlets constituted more than what percentage of total banking outlets in villages?", options: ["50%", "75%", "85%", "95%"], correct: 3, explanation: "BC outlets constituted more than 95% of total rural banking outlets." },
+      { id: 95, unit: 6, question: "Which of the following activities can a Business Correspondent (BC) perform that a Business Facilitator (BF) CANNOT?", options: ["Identification of borrowers", "Disbursal of small value credit & collection of deposits", "Creating awareness about savings", "Follow up for recovery"], correct: 1, explanation: "BCs can handle cash/banking transactions (disbursal, deposits, remittances, micro-insurance sales), whereas BFs cannot." },
+      { id: 96, unit: 6, question: "When was the Pradhan Mantri Jan Dhan Yojana (PMJDY) launched?", options: ["August 2014", "January 2015", "November 2016", "April 2014"], correct: 0, explanation: "Launched in August 2014." },
+      { id: 97, unit: 6, question: "Which public awareness campaign is run by RBI across media to educate citizens on financial literacy and safe banking?", options: ["RBI Kehta Hai", "Digital India", "Jaago Grahak", "Swachh Banking"], correct: 0, explanation: "'RBI Kehta Hai' is RBI's flagship financial literacy outreach campaign." },
+      { id: 98, unit: 6, question: "How many Financial Literacy Centres (FLCs) were there in India as at end-December 2021?", options: ["1,000", "1,250", "1,495", "2,100"], correct: 2, explanation: "1,495 FLCs conducting 73,900 activities up to Dec 31, 2021." },
+      { id: 99, unit: 6, question: "Which programme of NABARD has emerged as the world's largest microfinance programme?", options: ["Kisan Credit Card", "SHG-Bank Linkage Programme", "Rural Infrastructure Development Fund", "Mudra Yojana"], correct: 1, explanation: "NABARD's Self-Help Group (SHG)-Bank Linkage Programme." },
+      { id: 100, unit: 6, question: "How does financial inclusion improve the transmission of interest rate-based monetary policy?", options: ["By replacing interest-bearing deposits with cash", "By increasing the interest rate sensitivity of household savings and bank credit", "By lowering bank reserves", "By fixing lending rates"], correct: 1, explanation: "Shifts savings from cash ('inside the pillow') to interest-bearing bank deposits and expands interest-sensitive credit." }
+    ];
+
+    // =========================================================================
+    // 2. APPLICATION STATE
+    // =========================================================================
+    const state = {
+      unitFilter: 'all',          // 'all' | '4' | '5' | '6'
+      mode: 'single',             // 'single' | 'list'
+      reviewOnly: false,          // filter to wrong/unanswered
+      shuffled: false,
+      activeQuestions: [...QUESTION_BANK],
+      currentIndex: 0,
+      answers: {},                // { [questionId]: selectedOptionIndex }
+      showingSummary: false
+    };
+
+    const LETTERS = ['A', 'B', 'C', 'D'];
+
+    // =========================================================================
+    // 3. HELPER FUNCTIONS
+    // =========================================================================
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function escapeHtml(text) {
+      const div = document.createElement('div');
+      div.textContent = text;
+      return div.innerHTML;
+    }
+
+    function buildActiveQuestions() {
+      let pool = state.unitFilter === 'all'
+        ? [...QUESTION_BANK]
+        : QUESTION_BANK.filter(q => String(q.unit) === state.unitFilter);
+
+      if (state.reviewOnly) {
+        pool = pool.filter(q => {
+          const userAns = state.answers[q.id];
+          return userAns === undefined || userAns !== q.correct;
+        });
+      }
+
+      if (state.shuffled) {
+        pool = shuffleArray(pool);
+      }
+
+      state.activeQuestions = pool;
+      if (state.currentIndex >= pool.length) {
+        state.currentIndex = Math.max(0, pool.length - 1);
+      }
+    }
+
+    function getUnitStats(questionsList) {
+      let answered = 0, correct = 0, incorrect = 0;
+      for (const q of questionsList) {
+        const ans = state.answers[q.id];
+        if (ans !== undefined) {
+          answered++;
+          if (ans === q.correct) correct++;
+          else incorrect++;
+        }
+      }
+      const accuracy = answered > 0 ? Math.round((correct / answered) * 100) : 0;
+      return { total: questionsList.length, answered, correct, incorrect, accuracy };
+    }
+
+    // Custom Modal helper (replaces confirm/alert)
+    function showConfirmModal(title, message, onConfirm) {
+      const overlay = document.getElementById('modal-overlay');
+      document.getElementById('modal-title').textContent = title;
+      document.getElementById('modal-message').textContent = message;
+      overlay.classList.remove('hidden');
+
+      const cancelBtn = document.getElementById('modal-cancel');
+      const confirmBtn = document.getElementById('modal-confirm');
+
+      const cleanup = () => {
+        overlay.classList.add('hidden');
+        cancelBtn.onclick = null;
+        confirmBtn.onclick = null;
+      };
+
+      cancelBtn.onclick = cleanup;
+      confirmBtn.onclick = () => {
+        cleanup();
+        onConfirm();
+      };
+    }
+
+    // =========================================================================
+    // 4. RENDERING FUNCTIONS
+    // =========================================================================
+    function updateScoreboard() {
+      const basePool = state.unitFilter === 'all'
+        ? QUESTION_BANK
+        : QUESTION_BANK.filter(q => String(q.unit) === state.unitFilter);
+      const stats = getUnitStats(basePool);
+
+      document.getElementById('stat-total').textContent = stats.total;
+      document.getElementById('stat-answered').textContent = stats.answered;
+      document.getElementById('stat-correct').textContent = stats.correct;
+      document.getElementById('stat-incorrect').textContent = stats.incorrect;
+      document.getElementById('stat-accuracy').textContent = `${stats.accuracy}%`;
+
+      const correctPct = stats.total > 0 ? (stats.correct / stats.total) * 100 : 0;
+      const incorrectPct = stats.total > 0 ? (stats.incorrect / stats.total) * 100 : 0;
+      document.getElementById('bar-correct').style.width = `${correctPct}%`;
+      document.getElementById('bar-incorrect').style.width = `${incorrectPct}%`;
+    }
+
+    function renderOptionMarkup(q, optIndex, userAns) {
+      const isLocked = userAns !== undefined;
+      const isSelected = userAns === optIndex;
+      const isCorrect = optIndex === q.correct;
+
+      let baseClass = "w-full text-left p-3.5 sm:p-4 rounded-xl border-2 transition-all duration-150 flex items-start gap-3 ";
+      let badgeClass = "w-7 h-7 rounded-lg flex-shrink-0 flex items-center justify-center text-xs font-bold ";
+      let statusIcon = "";
+
+      if (!isLocked) {
+        baseClass += "border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800/50 hover:border-royal-500 hover:bg-blue-50/60 dark:hover:bg-blue-900/20 cursor-pointer";
+        badgeClass += "bg-white dark:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-600";
+      } else if (isCorrect) {
+        baseClass += "border-emerald-500 bg-emerald-50 dark:bg-emerald-900/30 text-emerald-900 dark:text-emerald-100 cursor-default";
+        badgeClass += "bg-emerald-600 text-white";
+        statusIcon = `<span class="ml-auto text-emerald-600 dark:text-emerald-400 font-bold text-sm flex-shrink-0">✓ Correct</span>`;
+      } else if (isSelected && !isCorrect) {
+        baseClass += "border-rose-500 bg-rose-50 dark:bg-rose-900/30 text-rose-900 dark:text-rose-100 cursor-default";
+        badgeClass += "bg-rose-600 text-white";
+        statusIcon = `<span class="ml-auto text-rose-600 dark:text-rose-400 font-bold text-sm flex-shrink-0">✗ Your Choice</span>`;
+      } else {
+        baseClass += "border-slate-200 dark:border-slate-800 bg-slate-50/40 dark:bg-slate-800/20 opacity-60 cursor-default";
+        badgeClass += "bg-slate-200 dark:bg-slate-700 text-slate-500 dark:text-slate-400";
+      }
+
+      return `
+        <button type="button" data-qid="${q.id}" data-opt="${optIndex}" ${isLocked ? 'disabled' : ''} class="opt-btn ${baseClass}">
+          <span class="${badgeClass}">${LETTERS[optIndex]}</span>
+          <span class="text-sm sm:text-base font-medium leading-snug">${escapeHtml(q.options[optIndex])}</span>
+          ${statusIcon}
+        </button>
+      `;
+    }
+
+    function renderExplanationBox(q, userAns) {
+      if (userAns === undefined) return '';
+      const isRight = userAns === q.correct;
+      const boxStyle = isRight
+        ? 'border-emerald-200 dark:border-emerald-800 bg-emerald-50/80 dark:bg-emerald-950/50 text-emerald-900 dark:text-emerald-100'
+        : 'border-rose-200 dark:border-rose-800 bg-rose-50/80 dark:bg-rose-950/50 text-rose-900 dark:text-rose-100';
+
+      return `
+        <div class="mt-5 p-4 rounded-xl border ${boxStyle} fade-in">
+          <div class="flex flex-wrap items-center gap-2 text-sm font-bold mb-1.5">
+            <span>${isRight ? '✅ Correct Answer!' : '❌ Incorrect Answer'}</span>
+            <span class="px-2 py-0.5 rounded-md bg-white/80 dark:bg-navy-900/60 text-emerald-700 dark:text-emerald-300 text-xs">
+              Correct Option: ${LETTERS[q.correct]}) ${escapeHtml(q.options[q.correct])}
+            </span>
+          </div>
+          <p class="text-xs sm:text-sm leading-relaxed opacity-90">
+            <strong>Explanation:</strong> ${escapeHtml(q.explanation)}
+          </p>
+        </div>
+      `;
+    }
+
+    function renderSingleQuestion() {
+      const container = document.getElementById('single-view');
+      const total = state.activeQuestions.length;
+
+      if (total === 0) {
+        container.innerHTML = `
+          <div class="text-center py-12">
+            <div class="text-4xl mb-3">🎉</div>
+            <h3 class="text-lg font-bold text-navy-900 dark:text-white">No questions match this filter!</h3>
+            <p class="text-sm text-slate-500 dark:text-slate-400 mt-1 mb-5">
+              ${state.reviewOnly ? 'All questions in this unit have been answered correctly.' : 'Select another unit to begin.'}
+            </p>
+            <button type="button" onclick="clearReviewFilter()" class="px-4 py-2 rounded-xl bg-royal-600 text-white text-sm font-semibold hover:bg-royal-700 transition">
+              Show All Questions in Unit
+            </button>
+          </div>
+        `;
+        return;
+      }
+
+      const q = state.activeQuestions[state.currentIndex];
+      const userAns = state.answers[q.id];
+
+      container.innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4 pb-3 border-b border-slate-100 dark:border-slate-800">
+          <span class="px-3 py-1 rounded-full text-xs font-semibold bg-blue-50 dark:bg-blue-900/30 text-royal-700 dark:text-blue-300">
+            ${UNIT_NAMES[q.unit]}
+          </span>
+          <span class="text-xs font-bold text-slate-500 dark:text-slate-400">
+            Question ${state.currentIndex + 1} of ${total} <span class="opacity-60">(ID #${q.id})</span>
+          </span>
+        </div>
+
+        <h2 class="text-base sm:text-lg lg:text-xl font-bold text-navy-900 dark:text-white leading-snug mb-6">
+          ${escapeHtml(q.question)}
+        </h2>
+
+        <div class="space-y-3">
+          ${[0, 1, 2, 3].map(i => renderOptionMarkup(q, i, userAns)).join('')}
+        </div>
+
+        ${renderExplanationBox(q, userAns)}
+
+        <div class="mt-7 pt-4 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-3">
+          <button type="button" id="btn-prev" ${state.currentIndex === 0 ? 'disabled' : ''}
+            class="px-4 py-2.5 rounded-xl text-sm font-semibold border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 disabled:opacity-40 disabled:cursor-not-allowed transition">
+            ← Previous
+          </button>
+
+          <button type="button" id="btn-next"
+            class="px-5 py-2.5 rounded-xl text-sm font-semibold bg-royal-600 text-white hover:bg-royal-700 transition shadow-sm">
+            ${state.currentIndex === total - 1 ? 'View Summary →' : 'Next →'}
+          </button>
+        </div>
+      `;
+
+      // Bind option clicks
+      container.querySelectorAll('.opt-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const qid = Number(btn.dataset.qid);
+          const opt = Number(btn.dataset.opt);
+          handleAnswerSelect(qid, opt);
+        });
+      });
+
+      const prevBtn = document.getElementById('btn-prev');
+      const nextBtn = document.getElementById('btn-next');
+      if (prevBtn) prevBtn.addEventListener('click', () => navigateTo(state.currentIndex - 1));
+      if (nextBtn) nextBtn.addEventListener('click', () => {
+        if (state.currentIndex === total - 1) showSummary();
+        else navigateTo(state.currentIndex + 1);
+      });
+    }
+
+    function renderListView() {
+      const container = document.getElementById('list-view');
+      const total = state.activeQuestions.length;
+
+      if (total === 0) {
+        container.innerHTML = `
+          <div class="bg-white dark:bg-navy-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-10 text-center">
+            <div class="text-4xl mb-3">🎉</div>
+            <h3 class="text-lg font-bold text-navy-900 dark:text-white">No wrong or unanswered questions!</h3>
+            <p class="text-sm text-slate-500 dark:text-slate-400 mt-1 mb-5">Great job on this section.</p>
+            <button type="button" onclick="clearReviewFilter()" class="px-4 py-2 rounded-xl bg-royal-600 text-white text-sm font-semibold hover:bg-royal-700 transition">
+              Show All Questions
+            </button>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = state.activeQuestions.map((q, idx) => {
+        const userAns = state.answers[q.id];
+        return `
+          <article id="list-q-${idx}" class="bg-white dark:bg-navy-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm p-5 sm:p-6 fade-in">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-blue-50 dark:bg-blue-900/30 text-royal-700 dark:text-blue-300">
+                Unit ${q.unit}
+              </span>
+              <span class="text-xs font-bold text-slate-400">Q${idx + 1} (ID #${q.id})</span>
+            </div>
+            <h3 class="text-sm sm:text-base font-bold text-navy-900 dark:text-white mb-4">${escapeHtml(q.question)}</h3>
+            <div class="space-y-2.5">
+              ${[0, 1, 2, 3].map(i => renderOptionMarkup(q, i, userAns)).join('')}
+            </div>
+            ${renderExplanationBox(q, userAns)}
+          </article>
+        `;
+      }).join('');
+
+      container.querySelectorAll('.opt-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const qid = Number(btn.dataset.qid);
+          const opt = Number(btn.dataset.opt);
+          handleAnswerSelect(qid, opt);
+        });
+      });
+    }
+
+    function renderNavigator() {
+      const grid = document.getElementById('navigator-grid');
+      const countEl = document.getElementById('nav-count');
+      const total = state.activeQuestions.length;
+
+      countEl.textContent = total > 0 ? `${state.currentIndex + 1} / ${total}` : `0 / 0`;
+
+      grid.innerHTML = state.activeQuestions.map((q, idx) => {
+        const ans = state.answers[q.id];
+        const isCurrent = idx === state.currentIndex;
+
+        let cls = "h-9 rounded-lg text-xs font-bold transition flex items-center justify-center ";
+        if (ans === undefined) {
+          cls += "bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700";
+        } else if (ans === q.correct) {
+          cls += "bg-emerald-500 text-white hover:bg-emerald-600";
+        } else {
+          cls += "bg-rose-500 text-white hover:bg-rose-600";
+        }
+        if (isCurrent) {
+          cls += " ring-2 ring-offset-2 ring-royal-500 dark:ring-offset-navy-900";
+        }
+        return `<button type="button" data-idx="${idx}" class="nav-btn ${cls}">${q.id}</button>`;
+      }).join('');
+
+      grid.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          navigateTo(Number(btn.dataset.idx));
+        });
+      });
+    }
+
+    function renderSummary() {
+      const summaryEl = document.getElementById('summary-view');
+      const overall = getUnitStats(QUESTION_BANK);
+
+      const unitRows = [4, 5, 6].map(u => {
+        const uPool = QUESTION_BANK.filter(q => q.unit === u);
+        const s = getUnitStats(uPool);
+        const pct = s.total > 0 ? Math.round((s.correct / s.total) * 100) : 0;
+        return `
+          <div class="p-4 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/50">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+              <h4 class="text-sm font-bold text-navy-900 dark:text-white">${UNIT_NAMES[u]}</h4>
+              <span class="text-xs font-bold px-2 py-0.5 rounded-md bg-blue-100 dark:bg-blue-900/40 text-royal-700 dark:text-blue-300">
+                ${s.correct} / ${s.total} (${pct}%)
+              </span>
+            </div>
+            <div class="w-full h-2.5 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden flex mb-2">
+              <div class="h-full bg-emerald-500" style="width: ${(s.correct / s.total) * 100}%"></div>
+              <div class="h-full bg-rose-500" style="width: ${(s.incorrect / s.total) * 100}%"></div>
+            </div>
+            <div class="flex gap-4 text-xs text-slate-600 dark:text-slate-400">
+              <span>Answered: <strong>${s.answered}</strong></span>
+              <span class="text-emerald-600 dark:text-emerald-400">Correct: <strong>${s.correct}</strong></span>
+              <span class="text-rose-600 dark:text-rose-400">Incorrect: <strong>${s.incorrect}</strong></span>
+              <span>Unanswered: <strong>${s.total - s.answered}</strong></span>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      const overallPct = Math.round((overall.correct / overall.total) * 100);
+      let remark = "Keep practicing! Focus on the highlighted explanations.";
+      if (overallPct >= 80) remark = "Outstanding preparation! You are exam-ready for Module B.";
+      else if (overallPct >= 60) remark = "Good progress! Review your incorrect answers to push above 80%.";
+
+      summaryEl.innerHTML = `
+        <div class="text-center mb-8">
+          <div class="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-gradient-to-br from-navy-800 to-royal-600 text-white text-2xl font-extrabold shadow-lg mb-3">
+            ${overallPct}%
+          </div>
+          <h2 class="text-2xl font-extrabold text-navy-900 dark:text-white">Exam Readiness Summary</h2>
+          <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">${remark}</p>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-8">
+          <div class="p-4 rounded-xl bg-slate-100 dark:bg-slate-800 text-center">
+            <div class="text-2xl font-extrabold text-navy-900 dark:text-white">${overall.total}</div>
+            <div class="text-xs font-medium text-slate-500 dark:text-slate-400">Total Qs</div>
+          </div>
+          <div class="p-4 rounded-xl bg-emerald-50 dark:bg-emerald-900/20 text-center">
+            <div class="text-2xl font-extrabold text-emerald-600 dark:text-emerald-400">${overall.correct}</div>
+            <div class="text-xs font-medium text-emerald-700 dark:text-emerald-300">Correct</div>
+          </div>
+          <div class="p-4 rounded-xl bg-rose-50 dark:bg-rose-900/20 text-center">
+            <div class="text-2xl font-extrabold text-rose-600 dark:text-rose-400">${overall.incorrect}</div>
+            <div class="text-xs font-medium text-rose-700 dark:text-rose-300">Incorrect</div>
+          </div>
+          <div class="p-4 rounded-xl bg-blue-50 dark:bg-blue-900/20 text-center">
+            <div class="text-2xl font-extrabold text-royal-600 dark:text-blue-400">${overall.accuracy}%</div>
+            <div class="text-xs font-medium text-royal-700 dark:text-blue-300">Accuracy</div>
+          </div>
+        </div>
+
+        <h3 class="text-base font-bold text-navy-900 dark:text-white mb-3">Breakdown by Unit</h3>
+        <div class="space-y-3 mb-8">${unitRows}</div>
+
+        <div class="flex flex-wrap justify-center gap-3">
+          <button type="button" onclick="backToQuiz()" class="px-5 py-2.5 rounded-xl text-sm font-semibold border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+            ← Back to Quiz
+          </button>
+          <button type="button" onclick="reviewIncorrectFromSummary()" class="px-5 py-2.5 rounded-xl text-sm font-semibold bg-amber-500 text-white hover:bg-amber-600 transition shadow-sm">
+            Review Incorrect / Unanswered
+          </button>
+          <button type="button" onclick="resetQuizConfirmed()" class="px-5 py-2.5 rounded-xl text-sm font-semibold bg-royal-600 text-white hover:bg-royal-700 transition shadow-sm">
+            Retake Full Quiz
+          </button>
+        </div>
+      `;
+    }
+
+    function renderAll() {
+      updateScoreboard();
+
+      const quizContainer = document.getElementById('quiz-container');
+      const summaryView = document.getElementById('summary-view');
+      const singleView = document.getElementById('single-view');
+      const listView = document.getElementById('list-view');
+
+      if (state.showingSummary) {
+        quizContainer.classList.add('hidden');
+        summaryView.classList.remove('hidden');
+        renderSummary();
+        return;
+      }
+
+      summaryView.classList.add('hidden');
+      quizContainer.classList.remove('hidden');
+
+      if (state.mode === 'single') {
+        singleView.classList.remove('hidden');
+        listView.classList.add('hidden');
+        renderSingleQuestion();
+      } else {
+        singleView.classList.add('hidden');
+        listView.classList.remove('hidden');
+        renderListView();
+      }
+      renderNavigator();
+    }
+
+    // =========================================================================
+    // 5. EVENT HANDLERS
+    // =========================================================================
+    function handleAnswerSelect(qid, optIndex) {
+      if (state.answers[qid] !== undefined) return; // locked
+      state.answers[qid] = optIndex;
+      renderAll();
+    }
+
+    function navigateTo(index) {
+      if (index < 0 || index >= state.activeQuestions.length) return;
+      state.currentIndex = index;
+      state.showingSummary = false;
+      renderAll();
+      if (state.mode === 'list') {
+        const el = document.getElementById(`list-q-${index}`);
+        if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    }
+
+    function showSummary() {
+      state.showingSummary = true;
+      renderAll();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    window.backToQuiz = function () {
+      state.showingSummary = false;
+      renderAll();
+    };
+
+    window.clearReviewFilter = function () {
+      state.reviewOnly = false;
+      syncToolbarUI();
+      buildActiveQuestions();
+      renderAll();
+    };
+
+    window.reviewIncorrectFromSummary = function () {
+      state.showingSummary = false;
+      state.reviewOnly = true;
+      state.unitFilter = 'all';
+      state.currentIndex = 0;
+      syncToolbarUI();
+      buildActiveQuestions();
+      renderAll();
+    };
+
+    window.resetQuizConfirmed = function () {
+      state.answers = {};
+      state.currentIndex = 0;
+      state.reviewOnly = false;
+      state.showingSummary = false;
+      syncToolbarUI();
+      buildActiveQuestions();
+      renderAll();
+    };
+
+    function syncToolbarUI() {
+      document.querySelectorAll('.unit-btn').forEach(btn => {
+        const active = btn.dataset.unit === state.unitFilter;
+        btn.className = active
+          ? 'unit-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition bg-royal-600 text-white shadow-sm'
+          : 'unit-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700';
+      });
+
+      const shuffleBtn = document.getElementById('btn-shuffle');
+      shuffleBtn.textContent = state.shuffled ? '🔀 Shuffled: ON' : '🔀 Shuffle';
+      shuffleBtn.classList.toggle('border-royal-500', state.shuffled);
+      shuffleBtn.classList.toggle('text-royal-600', state.shuffled);
+
+      const modeBtn = document.getElementById('btn-mode-toggle');
+      modeBtn.textContent = state.mode === 'single' ? 'Mode: Single Question' : 'Mode: All Questions List';
+
+      const reviewBtn = document.getElementById('btn-review-filter');
+      reviewBtn.textContent = state.reviewOnly ? '✓ Reviewing Wrong/Unanswered' : 'Review Wrong / Unanswered';
+    }
+
+    // Bind static toolbar listeners
+    document.querySelectorAll('.unit-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.unitFilter = btn.dataset.unit;
+        state.currentIndex = 0;
+        state.showingSummary = false;
+        syncToolbarUI();
+        buildActiveQuestions();
+        renderAll();
+      });
+    });
+
+    document.getElementById('btn-shuffle').addEventListener('click', () => {
+      state.shuffled = !state.shuffled;
+      state.currentIndex = 0;
+      state.showingSummary = false;
+      syncToolbarUI();
+      buildActiveQuestions();
+      renderAll();
+    });
+
+    document.getElementById('btn-mode-toggle').addEventListener('click', () => {
+      state.mode = state.mode === 'single' ? 'list' : 'single';
+      state.showingSummary = false;
+      syncToolbarUI();
+      renderAll();
+    });
+
+    document.getElementById('btn-review-filter').addEventListener('click', () => {
+      state.reviewOnly = !state.reviewOnly;
+      state.currentIndex = 0;
+      state.showingSummary = false;
+      syncToolbarUI();
+      buildActiveQuestions();
+      renderAll();
+    });
+
+    document.getElementById('btn-finish').addEventListener('click', showSummary);
+
+    document.getElementById('btn-reset').addEventListener('click', () => {
+      showConfirmModal(
+        'Reset Quiz Progress?',
+        'This will clear all your selected answers across all 100 questions and start fresh.',
+        window.resetQuizConfirmed
+      );
+    });
+
+    // Dark / Light Mode Toggle
+    document.getElementById('theme-toggle').addEventListener('click', () => {
+      document.documentElement.classList.toggle('dark');
+    });
+
+    // Initial render
+    syncToolbarUI();
+    buildActiveQuestions();
+    renderAll();
+  </script>
+</body>
+</html>

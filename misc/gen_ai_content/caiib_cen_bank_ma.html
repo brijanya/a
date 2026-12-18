@@ -1,0 +1,1165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CAIIB Central Banking - Module A Quiz App (100 Qs)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Inter', sans-serif; }
+    .option-btn { transition: all 0.18s ease-in-out; }
+    .option-btn:not(:disabled):hover { transform: translateY(-1px); }
+    .nav-grid-btn { transition: all 0.15s ease; }
+    .fade-in { animation: fadeIn 0.25s ease-in-out; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    /* Custom scrollbar for navigator */
+    .custom-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
+    .custom-scroll::-webkit-scrollbar-track { background: #f1f5f9; border-radius: 8px; }
+    .custom-scroll::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 8px; }
+    .custom-scroll::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
+
+  <!-- Header -->
+  <header class="bg-gradient-to-r from-indigo-900 via-blue-900 to-slate-900 text-white shadow-lg sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-4 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+      <div>
+        <div class="flex items-center gap-2">
+          <span class="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-amber-400 text-slate-900 font-extrabold text-sm shadow">CB</span>
+          <h1 class="text-lg sm:text-xl font-extrabold tracking-tight">CAIIB Central Banking — Module A Quiz</h1>
+        </div>
+        <p class="text-xs sm:text-sm text-blue-200 mt-0.5">Rationale and Functions of Central Bank &bull; 100 Exam-Focused MCQs</p>
+      </div>
+
+      <!-- Live Score Pills -->
+      <div class="flex flex-wrap items-center gap-2 text-xs sm:text-sm font-semibold">
+        <div class="bg-white/10 border border-white/20 rounded-xl px-3 py-1.5 flex items-center gap-1.5">
+          <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+          <span>Correct: <span id="stat-correct" class="text-emerald-300">0</span></span>
+        </div>
+        <div class="bg-white/10 border border-white/20 rounded-xl px-3 py-1.5 flex items-center gap-1.5">
+          <span class="w-2 h-2 rounded-full bg-rose-400"></span>
+          <span>Wrong: <span id="stat-wrong" class="text-rose-300">0</span></span>
+        </div>
+        <div class="bg-white/10 border border-white/20 rounded-xl px-3 py-1.5 flex items-center gap-1.5">
+          <span class="w-2 h-2 rounded-full bg-slate-300"></span>
+          <span>Left: <span id="stat-unanswered">100</span></span>
+        </div>
+        <div class="bg-amber-400/20 border border-amber-300/40 text-amber-200 rounded-xl px-3 py-1.5">
+          Accuracy: <span id="stat-accuracy">0%</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Progress Bar -->
+    <div class="w-full bg-slate-800/70 h-1.5">
+      <div id="progress-bar" class="bg-gradient-to-r from-emerald-400 to-cyan-400 h-1.5 transition-all duration-300" style="width: 0%"></div>
+    </div>
+  </header>
+
+  <!-- Main Container -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 space-y-6">
+
+    <!-- Controls Toolbar -->
+    <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+      <!-- Unit Filters -->
+      <div class="flex flex-wrap items-center gap-2">
+        <span class="text-xs font-bold uppercase tracking-wider text-slate-400 mr-1">Unit:</span>
+        <button data-unit="all" class="unit-btn active-unit px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-indigo-600 text-white shadow-sm">All Units (100)</button>
+        <button data-unit="1" class="unit-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">Unit 1: Evolution (30)</button>
+        <button data-unit="2" class="unit-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">Unit 2: Functions (40)</button>
+        <button data-unit="3" class="unit-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">Unit 3: Issues (30)</button>
+      </div>
+
+      <!-- Mode, Shuffle & Reset -->
+      <div class="flex flex-wrap items-center gap-2.5">
+        <div class="inline-flex rounded-xl bg-slate-100 p-1 border border-slate-200">
+          <button id="mode-practice" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-white text-indigo-700 shadow-sm">Practice Mode</button>
+          <button id="mode-list" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900">List Mode</button>
+        </div>
+
+        <label class="inline-flex items-center gap-2 px-3 py-2 rounded-xl bg-slate-100 border border-slate-200 cursor-pointer text-xs sm:text-sm font-semibold text-slate-700 select-none">
+          <input id="toggle-shuffle" type="checkbox" class="w-4 h-4 accent-indigo-600 rounded" />
+          Shuffle
+        </label>
+
+        <button id="btn-reset" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100 transition">
+          Reset Quiz
+        </button>
+      </div>
+    </section>
+
+    <!-- Practice Mode Layout -->
+    <section id="practice-view" class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <!-- Question Card -->
+      <div class="lg:col-span-8 bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-7 fade-in" id="practice-card">
+        <!-- Injected by JS -->
+      </div>
+
+      <!-- Question Navigator Sidebar -->
+      <aside class="lg:col-span-4 bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sticky top-28">
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="text-sm font-bold text-slate-800">Question Navigator</h2>
+          <span id="nav-summary" class="text-xs font-medium text-slate-500">1 / 100</span>
+        </div>
+        <div class="flex items-center gap-3 text-[11px] text-slate-500 mb-3">
+          <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded bg-emerald-500"></span> Correct</span>
+          <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded bg-rose-500"></span> Wrong</span>
+          <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded bg-slate-200"></span> Unanswered</span>
+        </div>
+        <div id="navigator-grid" class="grid grid-cols-6 sm:grid-cols-8 lg:grid-cols-6 gap-2 max-h-80 overflow-y-auto pr-1 custom-scroll">
+          <!-- Injected by JS -->
+        </div>
+      </aside>
+    </section>
+
+    <!-- List Mode Layout -->
+    <section id="list-view" class="hidden space-y-5">
+      <!-- Injected by JS -->
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-white border-t border-slate-200 py-4 text-center text-xs text-slate-500">
+    CAIIB Central Banking Exam Prep &bull; Module A: Rationale and Functions of Central Bank &bull; Real-time Self-Assessment Tool
+  </footer>
+
+  <!-- Custom Reset Confirmation Modal (No confirm() used) -->
+  <div id="reset-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs hidden items-center justify-center z-50 p-4">
+    <div class="bg-white rounded-2xl shadow-xl border border-slate-200 max-w-sm w-full p-6 fade-in">
+      <h3 class="text-lg font-bold text-slate-900">Reset Quiz Progress?</h3>
+      <p class="text-sm text-slate-600 mt-2">This will clear all your answered questions and reset your score counters back to zero.</p>
+      <div class="flex justify-end gap-2 mt-5">
+        <button id="cancel-reset" class="px-4 py-2 rounded-xl text-sm font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200">Cancel</button>
+        <button id="confirm-reset" class="px-4 py-2 rounded-xl text-sm font-semibold text-white bg-rose-600 hover:bg-rose-700">Yes, Reset</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // QUESTION BANK: 100 Distinct MCQs from Module A.pdf
+    // Unit 1: 30 Qs (incl. all 5 Check Your Progress)
+    // Unit 2: 40 Qs (incl. all 9 Check Your Progress)
+    // Unit 3: 30 Qs (incl. all 8 Check Your Progress)
+    // =========================================================================
+    const QUESTIONS = [
+      // ======================= UNIT 1: EVOLUTION (30 Qs) =======================
+      {
+        id: 1, unit: 1, tag: "Check Your Progress",
+        q: "The primary stimulus for establishing central banks and strengthening their activities in many parts of the world in the twentieth century emanated from:",
+        options: ["Exigency of war financing", "Financing of trade", "The need to act as banker to banks", "Global developments"],
+        answer: 0,
+        exp: "Economic historians point out that war finance was the prime consideration for the constitution and nationalization of many early central banks."
+      },
+      {
+        id: 2, unit: 1, tag: "Check Your Progress",
+        q: "The lender of last resort function of a central bank is associated with the problem of:",
+        options: ["Adverse Selection", "Moral Hazard", "Pushing up Interest Rate", "Encouraging Inefficiency"],
+        answer: 1,
+        exp: "Moral hazard arises when banks maintain complacent balance sheet behavior expecting central bank bailouts during liquidity or solvency crises."
+      },
+      {
+        id: 3, unit: 1, tag: "Check Your Progress",
+        q: "Which two objectives of monetary policy of the US Federal Reserve System (FRS) are referred to as the 'dual mandate'?",
+        options: ["Maximizing employment & stabilizing prices", "Stabilizing prices & monetary control", "Moderating long-term interest rates & stabilizing prices", "Maximizing employment and controlling reserve money"],
+        answer: 0,
+        exp: "The Federal Reserve Act sets three key objectives: maximizing employment, stabilizing prices, and moderating long-term interest rates. The first two form the dual mandate."
+      },
+      {
+        id: 4, unit: 1, tag: "Check Your Progress",
+        q: "Shortly after the Second World War, the central bank in Germany (Bundesbank/predecessor) was allowed to impose the following stipulation on banks:",
+        options: ["Statutory Liquidity Ratio", "Cash Reserve Ratio", "Common Equity to Capital Ratio", "Capital to Assets Ratio"],
+        answer: 1,
+        exp: "Since 1933 in the US and shortly after WWII in Germany, central banks were empowered to impose minimum reserve requirements (Cash Reserve Ratio) as a direct monetary management tool."
+      },
+      {
+        id: 5, unit: 1, tag: "Check Your Progress",
+        q: "According to the PDF's Check Your Progress (Unit 1, Q5), which supervisory body was established in the year 2000 (note: actually UK, listed in PDF Q5 as USA)?",
+        options: ["FOMC", "Federal Reserve System", "Federal Reserve Board", "FSA"],
+        answer: 3,
+        exp: "The PDF's Unit 1 Check Your Progress lists 'FSA' as the answer (referring to the Financial Services Authority established in the UK in 2000)."
+      },
+      {
+        id: 6, unit: 1, tag: "History",
+        q: "Which institution, established in 1668, is recognised as the first central bank in the world?",
+        options: ["Bank of England", "Banque de France", "Riksbank (Sweden)", "Bundesbank"],
+        answer: 2,
+        exp: "Sveriges Riksbank in Sweden was established in 1668 as a joint-stock bank to lend funds to the Government and act as a clearing house for commerce."
+      },
+      {
+        id: 7, unit: 1, tag: "History",
+        q: "In which year was the Swedish Riksbank endowed with the monopoly of bank note issue?",
+        options: ["1668", "1844", "1897", "1913"],
+        answer: 2,
+        exp: "After abandoning commercial lending operations, the Riksbank was granted the exclusive monopoly of note issue in 1897."
+      },
+      {
+        id: 8, unit: 1, tag: "Bank of England",
+        q: "The Bank of England was founded in 1694 based on the scheme of which Scotsman?",
+        options: ["Adam Smith", "William Paterson", "Walter Bagehot", "Henry Thornton"],
+        answer: 1,
+        exp: "William Paterson proposed a scheme raising £1.2 million from subscribers to loan to the government, incorporating them as the Bank of England."
+      },
+      {
+        id: 9, unit: 1, tag: "Bank of England",
+        q: "During which major crash in the 1720s did the Bank of England first act as the 'lender of last resort' by bailing out smaller banks?",
+        options: ["Great Depression", "South Sea Bubble crash", "Panic of 1907", "Tulip Mania"],
+        answer: 1,
+        exp: "The Bank of England survived the South Sea Bubble crash of the 1720s and rescued smaller banks seeking bailouts."
+      },
+      {
+        id: 10, unit: 1, tag: "Bank of England",
+        q: "Which Act granted the Bank of England a monopoly to print bank notes in England and Wales?",
+        options: ["Bank Charter Act 1844", "Bank of England Act 1946", "Royal Charter 1791", "Currency Act 1855"],
+        answer: 0,
+        exp: "The Bank Charter Act of 1844 granted the Bank of England the monopoly to issue bank notes in England and Wales."
+      },
+      {
+        id: 11, unit: 1, tag: "Bank of England",
+        q: "In which year was the Bank of England nationalised?",
+        options: ["1914", "1931", "1946", "1997"],
+        answer: 2,
+        exp: "The Bank of England was nationalised in 1946 and acted as the Treasury's adviser, agent, and debt manager."
+      },
+      {
+        id: 12, unit: 1, tag: "Bank of England",
+        q: "In 1997, who gave the Bank of England operational independence to set official interest rates?",
+        options: ["Gordon Brown", "Tony Blair", "Margaret Thatcher", "Mervyn King"],
+        answer: 0,
+        exp: "In 1997, Chancellor Gordon Brown granted the Bank of England operational independence to set interest rates."
+      },
+      {
+        id: 13, unit: 1, tag: "Banque de France",
+        q: "When was the Banque de France established?",
+        options: ["1694", "1800", "1848", "1876"],
+        answer: 1,
+        exp: "The Banque de France, headquartered in Paris, was established in the year 1800 partly with state funds but mainly with private capital."
+      },
+      {
+        id: 14, unit: 1, tag: "Banque de France",
+        q: "In which year was the Banque de France's note-issue privilege extended to cover the whole of France?",
+        options: ["1803", "1815", "1848", "1946"],
+        answer: 2,
+        exp: "In 1848, nine provincial banks with note-issuing powers were transformed into branches of the Banque de France, extending its monopoly nationwide."
+      },
+      {
+        id: 15, unit: 1, tag: "Banque de France",
+        q: "In which year was the Banque de France privatized and given independence to ensure price stability, paving the way for the Euro in 1999?",
+        options: ["1973", "1986", "1993", "1998"],
+        answer: 2,
+        exp: "Banque de France was nationalised in 1946, reformed in 1973, and privatized/made independent in 1993 before joining the ESCB in 1999."
+      },
+      {
+        id: 16, unit: 1, tag: "European CBs",
+        q: "The Banco de Portugal was established as a public limited company in which year?",
+        options: ["1816", "1846", "1850", "1893"],
+        answer: 1,
+        exp: "Banco de Portugal was established in 1846 to maintain convertibility of its notes and generate profit for shareholders."
+      },
+      {
+        id: 17, unit: 1, tag: "European CBs",
+        q: "What was the name of the predecessor central bank to the German Bundesbank that operated from 1876 to 1945?",
+        options: ["Deutsche Bank", "Reichsbank", "Prussian Bank", "Eurobank"],
+        answer: 1,
+        exp: "The Reichsbank operated from 1876 to 1945; the Bundesbank was established in 1957 by the Bundesbank Law."
+      },
+      {
+        id: 18, unit: 1, tag: "European CBs",
+        q: "The Bank of Italy was founded in which year as part of the reorganization of the Italian banking and monetary system?",
+        options: ["1871", "1882", "1893", "1913"],
+        answer: 2,
+        exp: "The Bank of Italy was founded in 1893 after the near collapse of the Italian banking system at the beginning of the 1890s."
+      },
+      {
+        id: 19, unit: 1, tag: "US Fed",
+        q: "The US Federal Reserve System was established in 1913 following which major financial panic?",
+        options: ["Panic of 1873", "Panic of 1907", "Black Tuesday 1929", "Savings & Loan Crisis"],
+        answer: 1,
+        exp: "The Federal Reserve Act of 1913 was enacted in response to a series of financial panics, particularly the Panic of 1907."
+      },
+      {
+        id: 20, unit: 1, tag: "US Fed",
+        q: "How many members compose the Board of Governors of the Federal Reserve System, and what is their full term?",
+        options: ["5 members, 10-year term", "7 members, 14-year term", "9 members, 12-year term", "12 members, 6-year term"],
+        answer: 1,
+        exp: "The Board of Governors consists of 7 members nominated by the President and confirmed by the Senate, serving a full term of 14 years."
+      },
+      {
+        id: 21, unit: 1, tag: "US Fed",
+        q: "At any given time, how many of the 12 regional Federal Reserve Bank presidents vote on the FOMC?",
+        options: ["All 12 presidents", "3 presidents", "5 presidents (NY Fed + 4 rotating)", "7 presidents"],
+        answer: 2,
+        exp: "The FOMC includes all 7 Board Governors and 12 regional bank presidents, but only 5 presidents vote at a time: the NY Fed president and 4 rotating for 1-year terms."
+      },
+      {
+        id: 22, unit: 1, tag: "US Fed",
+        q: "What statutory dividend is paid on member banks' capital investment in the US Federal Reserve before profits are remitted to the US Treasury?",
+        options: ["4%", "6%", "8%", "10%"],
+        answer: 1,
+        exp: "The US Government receives all annual profits of the Fed after a statutory dividend of 6% on member banks' capital investment is paid and a surplus maintained."
+      },
+      {
+        id: 23, unit: 1, tag: "US Fed",
+        q: "In 2020, the Federal Reserve Banks' earnings were approximately $88.6 billion, with remittances to the U.S. Treasury of approximately:",
+        options: ["$55.5 billion", "$72.4 billion", "$86.9 billion", "$88.6 billion"],
+        answer: 2,
+        exp: "Per the PDF, Federal Reserve Banks' 2020 earnings were ~$88.6B (up $33.1B from 2019), and remittances to the U.S. Treasury were $86.9B."
+      },
+      {
+        id: 24, unit: 1, tag: "Concepts",
+        q: "To discourage moral hazard when acting as lender of last resort, a central bank typically extends support at a:",
+        options: ["Zero interest rate", "Subsidized rate", "Penal rate of interest", "LIBOR minus 1%"],
+        answer: 2,
+        exp: "Central banks subject affected banks to rigorous balance sheet scrutiny and extend support only at a penal rate of interest to deter complacency."
+      },
+      {
+        id: 25, unit: 1, tag: "Concepts",
+        q: "On which exact date did the world lose its monetary anchor when the US decided to delink the dollar from gold?",
+        options: ["July 1, 1944", "August 15, 1971", "March 15, 1973", "October 19, 1987"],
+        answer: 1,
+        exp: "On August 15, 1971, the US suspended the convertibility of the dollar into gold, ending the Bretton Woods monetary anchor."
+      },
+      {
+        id: 26, unit: 1, tag: "Regulation",
+        q: "In India, which apex-level supervisory authority functions within the ambit of the Reserve Bank of India?",
+        options: ["Financial Services Authority (FSA)", "Board for Financial Supervision (BFS)", "Securities Appellate Tribunal", "Financial Stability Council"],
+        answer: 1,
+        exp: "Unlike the UK which created the separate FSA in 2000, India's Board for Financial Supervision (BFS) operates within the ambit of the RBI."
+      },
+      {
+        id: 27, unit: 1, tag: "Dev vs Developing",
+        q: "The currency-to-deposit ratio in some developing countries can be as high as:",
+        options: ["10%", "30%", "50%", "80%"],
+        answer: 3,
+        exp: "The currency-to-deposit ratio is as high as 80% in some developing countries, compared with less than 10% in developed countries."
+      },
+      {
+        id: 28, unit: 1, tag: "Dev vs Developing",
+        q: "Which feature in developing countries significantly weakens the monetary policy transmission mechanism?",
+        options: ["Preponderant use of cheques", "Existence of large informal markets", "Low currency-to-deposit ratio", "Fully developed bond markets"],
+        answer: 1,
+        exp: "Informal markets operate independently of the organized money market, so central bank interest rate signals do not affect them effectively."
+      },
+      {
+        id: 29, unit: 1, tag: "Theory vs Practice",
+        q: "In the practice of central banking ('Rules vs Discretion'), central banks in emerging economies generally need to embrace:",
+        options: ["Strict rigid rules only", "Discretion rather than rules", "Pure gold standard rules", "Zero monetary intervention"],
+        answer: 1,
+        exp: "In view of the specific structural features and volatility of emerging economies, central banks often need to embrace discretion rather than rigid rules."
+      },
+      {
+        id: 30, unit: 1, tag: "Proliferation",
+        q: "From only about a dozen central banks at the turn of the 19th century, approximately how many central banks exist in the world today?",
+        options: ["Over 60", "Over 100", "More than 160", "Over 250"],
+        answer: 2,
+        exp: "The evolution of central banking is essentially a 20th-century phenomenon; today there are more than 160 central banks globally."
+      },
+
+      // ======================= UNIT 2: FUNCTIONS (40 Qs) =======================
+      {
+        id: 31, unit: 2, tag: "Check Your Progress",
+        q: "Banque de France was initially granted exclusive privilege to issue bank notes in Paris for a period of: (Note: PDF text says 15 years, CYP key says 20 years)",
+        options: ["5 years", "10 years", "15 years", "20 years"],
+        answer: 2,
+        exp: "In the body text (para 1.2.18 & 2.6.3), it explicitly states 15 years. Note: the Unit 2 Check Your Progress answer key contains a typo listing (d) 20 years."
+      },
+      {
+        id: 32, unit: 2, tag: "Check Your Progress",
+        q: "Friedman and Schwartz advocated that the Great Depression of the 1930s was a consequence of:",
+        options: ["A fall in the supply of money", "Undue expansion in money supply", "A fall in interest rates", "Reduction in bank credit"],
+        answer: 0,
+        exp: "Friedman and Schwartz documented that a decline in money supply—due to misconceived contractionary policies—preceded and caused the Great Depression."
+      },
+      {
+        id: 33, unit: 2, tag: "Check Your Progress",
+        q: "Which facility was introduced by the IMF in 1967 with a view to manage global liquidity?",
+        options: ["EFF", "ECF", "Special Drawing Rights (SDRs)", "PRGT"],
+        answer: 2,
+        exp: "The IMF introduced Special Drawing Rights (SDRs) in 1967 to supplement inadequate arrangements for borrowing hard currencies."
+      },
+      {
+        id: 34, unit: 2, tag: "Check Your Progress",
+        q: "The Smithsonian Agreement widened the permissible band of exchange rate movements above and below the central rate to:",
+        options: ["1.5 per cent", "3.5 per cent", "2.0 per cent", "2.25 per cent"],
+        answer: 3,
+        exp: "The Smithsonian Agreement (which lasted 14 months till June 1972) widened the band to ±2.25% around the new central rates."
+      },
+      {
+        id: 35, unit: 2, tag: "Check Your Progress",
+        q: "The East Asian crisis of 1997 stemmed from which of the following events?",
+        options: ["Housing Bubble", "Government deficit", "Local banks lending in foreign currency to domestic borrowers", "High debt to GDP ratio"],
+        answer: 2,
+        exp: "Per the Unit 2 Check Your Progress answer key, the crisis stemmed from local banks borrowing abroad in foreign currency (short-term) and lending domestically."
+      },
+      {
+        id: 36, unit: 2, tag: "Check Your Progress",
+        q: "Short-term debt as a per cent of total reserves exceeded 200 per cent in 1995 and 1996 for which country?",
+        options: ["Malaysia", "Korea", "Philippines", "Thailand"],
+        answer: 1,
+        exp: "Short-term debt exceeded 100% of reserves in Indonesia, Philippines, and Thailand, and exceeded 200% in Korea in 1995 and 1996."
+      },
+      {
+        id: 37, unit: 2, tag: "Check Your Progress",
+        q: "The total reserves of the banking system constitute:",
+        options: ["Cash in hand with banks plus deposits", "Excess Reserves", "Required Reserves", "Both Excess Reserves and Required Reserves"],
+        answer: 3,
+        exp: "Total reserves of the banking system equal Required Reserves plus Excess Reserves."
+      },
+      {
+        id: 38, unit: 2, tag: "Check Your Progress",
+        q: "Under an inflation targeting framework, which institution determines the inflation target?",
+        options: ["Government", "Ministry of Finance, GOI", "Central bank in consultation with Government", "Financial Stability Forum"],
+        answer: 2,
+        exp: "Under inflation targeting, the central bank in consultation with the government sets a publicly pre-announced numerical inflation target."
+      },
+      {
+        id: 39, unit: 2, tag: "Check Your Progress",
+        q: "The Great Depression of the 1930s established the dominance of which policy regime?",
+        options: ["Fiscal Policy", "Monetary Policy", "Industrial Policy", "Trade Policy"],
+        answer: 0,
+        exp: "Prof. J.M. Keynes' advocacy in the General Theory established the dominance of fiscal policy to resolve deficient aggregate demand."
+      },
+      {
+        id: 40, unit: 2, tag: "Banker to Govt",
+        q: "Money created by a central bank when it issues notes against government bills placed with it is known as:",
+        options: ["Sterilization", "Monetization of government debt", "Crowding out", "Open Market Operation"],
+        answer: 1,
+        exp: "When the central bank extends credit to the government against government bills and creates new base money, it is called monetization of government debt."
+      },
+      {
+        id: 41, unit: 2, tag: "Monetary Policy",
+        q: "If the money multiplier (MM) is 1.8 and base money (BM) increases by ₹2,000 crore, what will be the increase in money supply?",
+        options: ["₹1,800 crore", "₹2,000 crore", "₹3,600 crore", "₹4,000 crore"],
+        answer: 2,
+        exp: "Increase in Money Supply = Money Multiplier × Change in Base Money = 1.8 × ₹2,000 crore = ₹3,600 crore."
+      },
+      {
+        id: 42, unit: 2, tag: "Banker to Govt",
+        q: "When a central bank sells government securities to the private sector to offset liquidity from government borrowing, reducing private investment, it is termed:",
+        options: ["Liquidity trap", "Crowding out effect", "Moral hazard", "Seignorage"],
+        answer: 1,
+        exp: "Withdrawing liquidity from the private sector to fund/offset government deficits reduces funds for private investment—known as the 'crowding out effect'."
+      },
+      {
+        id: 43, unit: 2, tag: "Banker to Govt",
+        q: "Which pair of OECD countries opted for an autonomous Debt Management Office separate from the central bank?",
+        options: ["India and China", "Germany and the UK", "Australia and France", "USA and Japan"],
+        answer: 1,
+        exp: "Germany and the UK opted for autonomous DMOs, whereas Australia, France, and the US placed separate offices under the Ministry of Finance."
+      },
+      {
+        id: 44, unit: 2, tag: "Lender of Last Resort",
+        q: "Who coined the term 'lender of last resort' in 1797, later popularized by Bagehot in 1873?",
+        options: ["Henry Thornton", "Francis Baring", "John Maynard Keynes", "Milton Friedman"],
+        answer: 1,
+        exp: "The origins are in Thornton (1802), the term was coined by Baring (1797), and the classic rule was popularized by Bagehot (1873)."
+      },
+      {
+        id: 45, unit: 2, tag: "Lender of Last Resort",
+        q: "According to Bagehot's rule (1873), a central bank acting as lender of last resort should lend to:",
+        options: ["Insolvent banks at zero interest", "Solvent but illiquid banks at a high/penal rate", "All banks at subsidized rates", "Only government-owned banks"],
+        answer: 1,
+        exp: "Central banks may bail out illiquid (solvent) banks—not insolvent ones—at a penal rate of interest to avert systemic crises and minimize moral hazard."
+      },
+      {
+        id: 46, unit: 2, tag: "CBDC",
+        q: "On which date did the RBI launch the first pilot project in the Digital Rupee Wholesale segment (e-W)?",
+        options: ["1st October 2022", "1st November 2022", "1st December 2022", "1st January 2023"],
+        answer: 1,
+        exp: "RBI launched the first CBDC wholesale pilot (e-W) on 1st November 2022 for settlement of secondary market G-sec transactions."
+      },
+      {
+        id: 47, unit: 2, tag: "CBDC",
+        q: "How many banks were identified by the RBI for participation in the first Digital Rupee Wholesale (e-W) pilot project?",
+        options: ["5 banks", "7 banks", "9 banks", "12 banks"],
+        answer: 2,
+        exp: "Nine banks participated: SBI, Bank of Baroda, Union Bank of India, HDFC Bank, ICICI Bank, Kotak Mahindra Bank, Yes Bank, IDFC First Bank, and HSBC."
+      },
+      {
+        id: 48, unit: 2, tag: "CBDC",
+        q: "When was the retail version of India's Central Bank Digital Currency (CBDC) launched by the RBI?",
+        options: ["1st November 2022", "1st December 2022", "15th August 2022", "26th January 2023"],
+        answer: 1,
+        exp: "The retail version of the Digital Rupee (CBDC) was launched on 1st December 2022."
+      },
+      {
+        id: 49, unit: 2, tag: "CBDC",
+        q: "What technology underpins Bitcoin, other cryptocurrencies, and proofs of concept for CBDCs?",
+        options: ["SWIFT Network", "Distributed Ledger Technology (DLT)", "Giro System", "MICR Technology"],
+        answer: 1,
+        exp: "DLT is an electronic ledger employing blockchain technology to record, verify, and approve transactions over the internet."
+      },
+      {
+        id: 50, unit: 2, tag: "Currency Issue",
+        q: "Which of the following central banks/monetary authorities does NOT perform the note issuance task?",
+        options: ["Reserve Bank of India", "Bank of England", "Monetary Authority of Singapore (MAS)", "Federal Reserve"],
+        answer: 2,
+        exp: "Today only a few central banks do not perform note issuance; the Monetary Authority of Singapore (MAS) is cited as a prominent example."
+      },
+      {
+        id: 51, unit: 2, tag: "Currency Issue",
+        q: "In 1862, the US Treasury issued paper currency notes famously known as:",
+        options: ["Dollars", "Greenbacks", "Gold Certificates", "Liberty Notes"],
+        answer: 1,
+        exp: "The Greenbacks were issued by the US Treasury in 1862 during the American Civil War era."
+      },
+      {
+        id: 52, unit: 2, tag: "Payment Systems",
+        q: "Historically, modern clearing houses in Britain originated from bank representatives exchanging cheques at:",
+        options: ["Royal Exchange", "Coffee Houses", "Guild Halls", "Parliament"],
+        answer: 1,
+        exp: "Payment and settlement systems can be traced back to Coffee Houses in Britain centuries ago where bank clerks exchanged cheques."
+      },
+      {
+        id: 53, unit: 2, tag: "Payment Systems",
+        q: "The earliest forms of credit funds transfers in Europe—the Giro system—evolved in the early 20th century from:",
+        options: ["Commercial banks", "The postal system", "Merchant guilds", "Central banks"],
+        answer: 1,
+        exp: "The Giro system evolved out of the postal system in Europe in the first half of the twentieth century."
+      },
+      {
+        id: 54, unit: 2, tag: "Internal Value",
+        q: "The process of garnering resources for bridging the government budgetary gap through additional money creation and inflation is termed:",
+        options: ["Arbitrage", "Seignorage (Inflation Tax)", "Devolvement", "Deflation"],
+        answer: 1,
+        exp: "Creating additional money to finance deficits erodes purchasing power and acts as a hidden tax called seignorage or inflation tax."
+      },
+      {
+        id: 55, unit: 2, tag: "Internal Value",
+        q: "Which curve highlights the short-run trade-off between inflation and growth/unemployment?",
+        options: ["Laffer Curve", "Phillips Curve", "Lorenz Curve", "Yield Curve"],
+        answer: 1,
+        exp: "The Phillips Curve illustrates the short-run trade-off between inflation and output/employment, though this trade-off breaks down in the long run."
+      },
+      {
+        id: 56, unit: 2, tag: "Internal Value",
+        q: "Who observed the phenomenon of 'stickiness' in price behaviour and the upward bias in price movements?",
+        options: ["Joseph Stigler", "Milton Friedman", "Irving Fisher", "Paul Krugman"],
+        answer: 0,
+        exp: "Joseph Stigler observed price stickiness—once prices rise for some reason, they tend to remain at that higher level."
+      },
+      {
+        id: 57, unit: 2, tag: "Internal Value",
+        q: "Which country was the first to adopt price-level targeting in the 1930s after the collapse of the gold standard?",
+        options: ["United Kingdom", "United States", "Sweden", "New Zealand"],
+        answer: 2,
+        exp: "Keynes advocated price-level targeting in the 1930s, and Sweden was the first country to adopt it after abandoning the gold standard."
+      },
+      {
+        id: 58, unit: 2, tag: "External Value",
+        q: "The 'Impossible Trinity' states that a country cannot simultaneously maintain:",
+        options: ["Low inflation, low debt, and high growth", "Fixed exchange rate, full capital convertibility, and independent monetary policy", "Free trade, flexible exchange rate, and fiscal surplus", "Gold standard, note issue monopoly, and deposit insurance"],
+        answer: 1,
+        exp: "A fixed exchange rate, full convertibility (extensive capital mobility), and independent monetary policy are unsustainable together."
+      },
+      {
+        id: 59, unit: 2, tag: "External Value",
+        q: "The East Asian Economic Crisis of 1997 was initially triggered in July 1997 when which country abandoned its currency peg?",
+        options: ["Indonesia (Rupiah)", "Korea (Won)", "Malaysia (Ringgit)", "Thailand (Baht)"],
+        answer: 3,
+        exp: "Thailand faced massive speculative attacks on the baht in Feb and May 1997 and allowed it to float in July 1997, triggering regional contagion."
+      },
+      {
+        id: 60, unit: 2, tag: "External Value",
+        q: "By March 1973, after the breakdown of Bretton Woods and the Smithsonian Agreement, the world exchange rate regime moved to a:",
+        options: ["Pure Gold Standard", "Non-system", "Bimetallic Standard", "Fixed Dollar Peg"],
+        answer: 1,
+        exp: "Major countries floated their currencies and tacitly ended Bretton Woods; by March 1973, the world had moved to a 'non-system'."
+      },
+      {
+        id: 61, unit: 2, tag: "Supervision",
+        q: "In the traditional bank supervision acronym CAMELS, what does the letter 'S' stand for?",
+        options: ["Solvency", "Supervision", "Interest Rate Sensitivity", "Stability"],
+        answer: 2,
+        exp: "CAMELS stands for Capital, Assets, Management, Earnings, Liquidity, and Interest Rate Sensitivity."
+      },
+      {
+        id: 62, unit: 2, tag: "Supervision",
+        q: "Which two Risk-Based Supervision (RBS) approaches were introduced by the Bank of England in 1997?",
+        options: ["CAMELS & PCA", "RATE & SCALE", "OSFI & APRA", "ICAAP & SREP"],
+        answer: 1,
+        exp: "BoE published consultative papers covering RATE (Risk Assessment, Tools of Supervision, Evaluation) and SCALE (Schedule 3 Compliance Assessment, Liaison, Evaluation)."
+      },
+      {
+        id: 63, unit: 2, tag: "Supervision",
+        q: "In which year was the idea of moving towards Risk-Based Supervision (RBS) of banks first mooted in India?",
+        options: ["1991", "1997", "2000", "2008"],
+        answer: 2,
+        exp: "In India, the idea to move towards RBS was first mooted in 2000, with the process revisited in October 2005 after two pilot rounds covering 23 banks."
+      },
+      {
+        id: 64, unit: 2, tag: "Basel",
+        q: "How many Core Principles for Effective Banking Supervision are defined in the revised 2012 BCBS framework?",
+        options: ["15 principles", "25 principles", "29 principles", "32 principles"],
+        answer: 2,
+        exp: "Originally 25 principles in 1997, they were revised in 2006 and 2012 to define 29 principles (1–13 on supervisory powers; 14–29 on prudential regulations)."
+      },
+      {
+        id: 65, unit: 2, tag: "Basel",
+        q: "Which of the following is NOT one of the 'Three Pillars' of the Basel II framework?",
+        options: ["Minimum Capital Requirements", "Supervisory Review", "Market Discipline", "Sovereign Debt Management"],
+        answer: 3,
+        exp: "Basel II's three pillars are Minimum Capital Requirements (Pillar 1), Supervisory Review (Pillar 2), and Market Discipline (Pillar 3)."
+      },
+      {
+        id: 66, unit: 2, tag: "Basel",
+        q: "The Basel III reforms (released in December 2010) introduced which two macro-prudential capital buffers to protect against excess credit growth?",
+        options: ["Liquidity Buffer & Solvency Buffer", "Capital Conservation Buffer & Countercyclical Buffer", "Tier-1 Buffer & Tier-2 Buffer", "Repo Buffer & CRR Buffer"],
+        answer: 1,
+        exp: "The macro-prudential aspects of Basel III are enshrined in the capital conservation buffer and the countercyclical buffer."
+      },
+      {
+        id: 67, unit: 2, tag: "Financial Stability",
+        q: "Who used the famous phrase 'irrational exuberance' regarding escalating asset prices that later suffer prolonged contractions?",
+        options: ["Alan Greenspan", "Ben Bernanke", "Dr. Y.V. Reddy", "Frederic Mishkin"],
+        answer: 0,
+        exp: "Alan Greenspan highlighted the dilemma of 'irrational exuberance' escalating asset prices and how central banks should respond."
+      },
+      {
+        id: 68, unit: 2, tag: "Promotional Role",
+        q: "Which two major Development Finance Institutions (DFIs) did the RBI help establish in India?",
+        options: ["SEBI and IRDAI", "IDBI and NABARD", "LIC and GIC", "HDFC and ICICI"],
+        answer: 1,
+        exp: "The Reserve Bank of India played a pivotal developmental role in setting up DFIs such as IDBI and NABARD."
+      },
+      {
+        id: 69, unit: 2, tag: "Communication",
+        q: "Historically, central bank communication was characterized by expressions such as 'monetary mystique' and:",
+        options: ["Forward guidance", "Constructive ambiguity", "Radical transparency", "Market neutrality"],
+        answer: 1,
+        exp: "Historically, central banks relied on 'monetary mystique' and 'constructive ambiguity', shifting later toward transparency under inflation targeting."
+      },
+      {
+        id: 70, unit: 2, tag: "External Value",
+        q: "Which theory determines the exchange rate between two countries in terms of equalizing the purchasing power of their currencies?",
+        options: ["Mercantilist Doctrine", "Purchasing Power Parity (PPP) theory", "Specie Flow theory", "Rational Expectations theory"],
+        answer: 1,
+        exp: "PPP theory suggests that exchange rates adjust to equalize the purchasing power of currencies across countries."
+      },
+
+      // ======================= UNIT 3: CONTEMPORARY ISSUES (30 Qs) =======================
+      {
+        id: 71, unit: 3, tag: "Check Your Progress",
+        q: "Central banks can best pursue their set goals under which of the following conditions?",
+        options: ["Financial independence and operational independence", "Policy independence", "Both (a) and (b)", "Government Surveillance"],
+        answer: 2,
+        exp: "Effective central bank autonomy encompasses financial, operational, and policy independence."
+      },
+      {
+        id: 72, unit: 3, tag: "Check Your Progress",
+        q: "Studies evaluating the economic implications of central bank independence correlate it with which variables?",
+        options: ["Average inflation and inflation variability", "Real economic performance", "Interest rate variations", "Both (a) and (b)"],
+        answer: 3,
+        exp: "Empirical studies examine how relative central bank independence correlates with average inflation, inflation variability, and real economic performance."
+      },
+      {
+        id: 73, unit: 3, tag: "Check Your Progress",
+        q: "Around the Second World War, most central banks emerged as:",
+        options: ["Subordinate to their governments", "Independent of political control", "Private entities", "Institutions of policy independence"],
+        answer: 0,
+        exp: "During WWII (war financing), central banks in Germany, France, England, Japan, Italy, and Sweden were made subordinate to their governments."
+      },
+      {
+        id: 74, unit: 3, tag: "Check Your Progress",
+        q: "Central bank accountability implies holding central banks responsible for:",
+        options: ["Monetary policy actions", "Maintaining good fiscal relationship", "Reducing volatility in exchange rates", "Implementing KYC norms"],
+        answer: 0,
+        exp: "Accountability implies bearing responsibility for monetary policy actions in a democratic setup."
+      },
+      {
+        id: 75, unit: 3, tag: "Check Your Progress",
+        q: "The standards issuing authority for the 'Code of Good Practices on Fiscal Transparency' is:",
+        options: ["World Bank", "BIS", "IMF", "OECD"],
+        answer: 2,
+        exp: "The International Monetary Fund (IMF) issues the Code of Good Practices on Fiscal Transparency."
+      },
+      {
+        id: 76, unit: 3, tag: "Check Your Progress",
+        q: "Credibility of a central bank refers to its ability to:",
+        options: ["Manage public debt", "Regulate money markets", "Monitor policy perceptions of public", "Establish a track record of maintaining price stability or low inflation"],
+        answer: 3,
+        exp: "Credibility is an intangible asset built through a consistent track record of maintaining price stability and low inflation."
+      },
+      {
+        id: 77, unit: 3, tag: "Check Your Progress",
+        q: "In case of a separate Debt Management Unit, the central bank is in a unique position to give advice on the:",
+        options: ["Size of issue", "Timing of the issues", "Size and timing of the issue", "Inflationary impact of debt"],
+        answer: 2,
+        exp: "Because the central bank constantly tracks liquidity conditions, it advises the DMO on both the size and timing of government bond issues."
+      },
+      {
+        id: 78, unit: 3, tag: "Check Your Progress",
+        q: "Central banks in developing and emerging economies take an active interest in the fiscal position because the deficit and its financing influence:",
+        options: ["Interest rates and prices", "Exchange rate and forex reserves", "Repo rate and prices", "Call money rate and call money turnover"],
+        answer: 0,
+        exp: "The size of the fiscal deficit and how it is financed directly influence interest rates and prices—the two key variables tracked by central banks."
+      },
+      {
+        id: 79, unit: 3, tag: "Independence",
+        q: "Which type of independence refers to a central bank being free to choose the tools/instruments to achieve pre-specified legislative goals?",
+        options: ["Goal independence", "Instrument independence", "Personnel independence", "Fiscal independence"],
+        answer: 1,
+        exp: "Instrument independence means freedom to select policy instruments to achieve mandated goals, whereas goal independence means setting the goals themselves."
+      },
+      {
+        id: 80, unit: 3, tag: "Independence",
+        q: "In which month and year was the Bank of England legally made an independent body?",
+        options: ["April 1997", "April 1998", "June 1998", "January 1999"],
+        answer: 2,
+        exp: "BoE was legally made independent in June 1998. The Bank of Japan gained operational independence in April 1998, and the ECB became operational in June 1998."
+      },
+      {
+        id: 81, unit: 3, tag: "Independence",
+        q: "Which central bank emerged in June 1998 as the most independent central bank by virtue of being a supranational bank?",
+        options: ["Bank of Japan", "European Central Bank (ECB)", "Bundesbank", "Swiss National Bank"],
+        answer: 1,
+        exp: "The ECB became operational in June 1998 and is considered the most independent due to its supranational treaty-based character."
+      },
+      {
+        id: 82, unit: 3, tag: "Independence",
+        q: "After receiving a clear anti-inflation mandate and independence in 1988, inflation in New Zealand fell from double digits to under:",
+        options: ["2 per cent", "4 per cent", "5 per cent", "6 per cent"],
+        answer: 0,
+        exp: "After 1988, the Reserve Bank of New Zealand brought inflation down from double-digit levels to under 2 per cent."
+      },
+      {
+        id: 83, unit: 3, tag: "Credibility",
+        q: "The 'time inconsistency' (dynamic inconsistency) problem arises when a central bank:",
+        options: ["Follows a fixed rule", "Uses discretion to renege on its announced policy", "Publishes quarterly reports", "Sets up a separate DMO"],
+        answer: 1,
+        exp: "Time inconsistency happens when a central bank reneges on its low-inflation promise via discretionary monetary expansion, eroding public credibility."
+      },
+      {
+        id: 84, unit: 3, tag: "Accountability",
+        q: "Under the Bank of England Act, if inflation misses the target by more than what margin must the Governor write an open letter to the Chancellor?",
+        options: ["0.5 percentage point", "1 percentage point", "2 percentage points", "3 percentage points"],
+        answer: 1,
+        exp: "If inflation deviates by more than 1 percentage point in either direction, the Governor must write an open letter explaining the causes and corrective measures."
+      },
+      {
+        id: 85, unit: 3, tag: "Accountability",
+        q: "Which researchers argued that there is a significant negative relationship between central bank accountability and independence?",
+        options: ["Briault, Haldane and King", "Nolan and Schaling", "De Haan", "Friedman and Schwartz"],
+        answer: 1,
+        exp: "Nolan and Schaling argued for a negative relationship, whereas De Haan countered that both independence and accountability can coexist in the long term."
+      },
+      {
+        id: 86, unit: 3, tag: "Transparency",
+        q: "In which summit of G-7 countries (1995) were international initiatives for strengthening financial architecture and transparency first given prominence?",
+        options: ["Tokyo Summit", "Halifax Summit", "Washington Summit", "Bretton Woods Summit"],
+        answer: 1,
+        exp: "These initiatives first gained prominence at the 1995 Halifax Summit of the G-7 countries and accelerated after the 1997 East Asian crisis."
+      },
+      {
+        id: 87, unit: 3, tag: "ELRIC Framework",
+        q: "In the IMF's ELRIC framework (March 2000) for safeguards assessment of central banks, what does the letter 'L' stand for?",
+        options: ["Liquidity management", "Legal structure and independence", "Loan classification", "Leverage ratio"],
+        answer: 1,
+        exp: "ELRIC stands for: External audit mechanism, Legal structure and independence, financial Reporting, Internal audit mechanism, and internal Control."
+      },
+      {
+        id: 88, unit: 3, tag: "ELRIC Framework",
+        q: "What does the letter 'R' stand for in the IMF's ELRIC framework?",
+        options: ["Regulatory oversight", "Reserve adequacy", "Financial Reporting", "Risk management"],
+        answer: 2,
+        exp: "In ELRIC, 'R' stands for financial Reporting (benchmarked against International Financial Reporting Standards)."
+      },
+      {
+        id: 89, unit: 3, tag: "Standards & Codes",
+        q: "The Task Force chaired by Mr. Andrew Sheng reduced 43 identified international standards down to how many 'key standards'?",
+        options: ["8", "10", "12", "15"],
+        answer: 2,
+        exp: "The FSF Task Force chaired by Andrew Sheng favoured 12 key standards out of the 43 originally identified, adopted by the IMFC in April 2000."
+      },
+      {
+        id: 90, unit: 3, tag: "Standards & Codes",
+        q: "Which institution is the standards-issuing authority for 'Principles and Guidelines on Effective Insolvency and Creditor Rights System'?",
+        options: ["IMF", "World Bank", "OECD", "IFAC"],
+        answer: 1,
+        exp: "The World Bank sets the Insolvency and Creditor Rights standards; OECD sets Corporate Governance; IFAC sets Auditing; IASB sets Accounting."
+      },
+      {
+        id: 91, unit: 3, tag: "Fiscal Conflict",
+        q: "The phenomenon of simultaneous accelerating inflation and high unemployment in the 1970s (following the OPEC oil shock) is called:",
+        options: ["Deflation", "Stagflation", "Hyperinflation", "Financial repression"],
+        answer: 1,
+        exp: "Stagflation in the 1970s challenged the Keynesian short-run Phillips Curve trade-off between inflation and unemployment."
+      },
+      {
+        id: 92, unit: 3, tag: "Fiscal Conflict",
+        q: "During the 1980s, which branch of analysis showed that non-cooperative friction between fiscal and monetary policy yields sub-optimal outcomes?",
+        options: ["Game theory", "Chaos theory", "Specie flow theory", "Quantity theory"],
+        answer: 0,
+        exp: "Game theory applications in the 1980s highlighted losses in social welfare from non-cooperative fiscal-monetary behaviour."
+      },
+      {
+        id: 93, unit: 3, tag: "Primary Dealers",
+        q: "When Primary Dealers (PDs) absorb the unsubscribed portion of government securities underwritten by them, the process is called:",
+        options: ["Private placement", "Devolvement", "Sterilization", "Monetization"],
+        answer: 1,
+        exp: "Devolvement occurs when market participants do not absorb the offered securities at announced rates and PDs must take them up as underwriters."
+      },
+      {
+        id: 94, unit: 3, tag: "Ad hoc T-Bills",
+        q: "In which year did the operational arrangement between GOI and RBI enable automatic creation of ad hoc Treasury Bills to restore minimum cash balances?",
+        options: ["1948", "1955", "1969", "1982"],
+        answer: 1,
+        exp: "An operational arrangement in early 1955 enabled automatic creation of ad hoc Treasury Bills whenever GOI's cash balance fell below the minimum stipulated level."
+      },
+      {
+        id: 95, unit: 3, tag: "Ad hoc T-Bills",
+        q: "From 1982 onwards, outstanding ad hoc Treasury Bills were converted into undated non-marketable special securities carrying what discount/interest rate?",
+        options: ["3.5%", "4.6%", "5.5%", "6.0%"],
+        answer: 1,
+        exp: "From 1982, ad hocs were converted into undated special securities exclusively held by RBI carrying a 4.6% rate."
+      },
+      {
+        id: 96, unit: 3, tag: "WMA Transition",
+        q: "Under the First Supplemental Agreement (September 9, 1994), what was the 1994-95 year-end limit for net issue of ad hoc Treasury Bills?",
+        options: ["₹5,000 crore", "₹6,000 crore", "₹9,000 crore", "₹10,000 crore"],
+        answer: 1,
+        exp: "For 1994-95, the year-end limit was ₹6,000 crore (and ₹5,000 crore for 1995-96 and 1996-97), with a within-the-year limit of ₹9,000 crore for max 10 continuous working days."
+      },
+      {
+        id: 97, unit: 3, tag: "WMA Transition",
+        q: "Ad hoc Treasury Bills were completely phased out and replaced by the Ways and Means Advances (WMA) system effective:",
+        options: ["April 1, 1995", "March 6, 1997", "April 1, 1997", "April 1, 1999"],
+        answer: 2,
+        exp: "Following the Second Supplemental Agreement on March 6, 1997, WMA replaced ad hoc Treasury Bills from April 1, 1997."
+      },
+      {
+        id: 98, unit: 3, tag: "WMA Transition",
+        q: "Under the WMA framework, fresh floatation of Government securities is triggered whenever what percentage of the WMA limit is reached?",
+        options: ["50%", "65%", "75%", "90%"],
+        answer: 2,
+        exp: "It was agreed that RBI would trigger fresh floatation of Government securities whenever 75% of the WMA limit was reached."
+      },
+      {
+        id: 99, unit: 3, tag: "WMA Transition",
+        q: "Effective April 1, 1999, overdrafts incurred by the Government of India under the WMA system were restricted to a maximum of:",
+        options: ["5 working days", "7 working days", "10 working days", "15 working days"],
+        answer: 2,
+        exp: "GOI overdrafts (at a higher interest rate than WMA) were restricted to a maximum of 10 working days effective April 1, 1999."
+      },
+      {
+        id: 100, unit: 3, tag: "Debt Separation",
+        q: "Which country established a separate government office to manage government debt in the late 1980s, successfully giving its central bank monetary autonomy?",
+        options: ["India", "New Zealand", "Brazil", "Japan"],
+        answer: 1,
+        exp: "New Zealand established a separate debt office in the late 1980s, later followed by Ireland, Sweden, Australia, and the UK."
+      }
+    ];
+
+    // =========================================================================
+    // STATE MANAGEMENT
+    // =========================================================================
+    let state = {
+      unit: 'all',          // 'all' | '1' | '2' | '3'
+      mode: 'practice',     // 'practice' | 'list'
+      shuffle: false,
+      currentIndex: 0,
+      answers: {},          // { [questionId]: selectedOptionIndex }
+      filteredQuestions: [...QUESTIONS]
+    };
+
+    const LABELS = ['A', 'B', 'C', 'D'];
+
+    // =========================================================================
+    // HELPER FUNCTIONS
+    // =========================================================================
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function applyFilters() {
+      let list = state.unit === 'all'
+        ? [...QUESTIONS]
+        : QUESTIONS.filter(q => String(q.unit) === state.unit);
+
+      if (state.shuffle) {
+        list = shuffleArray(list);
+      }
+
+      state.filteredQuestions = list;
+      state.currentIndex = 0;
+      renderAll();
+    }
+
+    function updateStats() {
+      const total = state.filteredQuestions.length;
+      let correct = 0;
+      let wrong = 0;
+
+      state.filteredQuestions.forEach(q => {
+        if (state.answers[q.id] !== undefined) {
+          if (state.answers[q.id] === q.answer) correct++;
+          else wrong++;
+        }
+      });
+
+      const answered = correct + wrong;
+      const unanswered = total - answered;
+      const accuracy = answered > 0 ? Math.round((correct / answered) * 100) : 0;
+      const progressPct = total > 0 ? Math.round((answered / total) * 100) : 0;
+
+      document.getElementById('stat-correct').textContent = correct;
+      document.getElementById('stat-wrong').textContent = wrong;
+      document.getElementById('stat-unanswered').textContent = unanswered;
+      document.getElementById('stat-accuracy').textContent = accuracy + '%';
+      document.getElementById('progress-bar').style.width = progressPct + '%';
+    }
+
+    function handleAnswer(questionId, optionIndex) {
+      if (state.answers[questionId] !== undefined) return; // Lock answer once chosen
+      state.answers[questionId] = optionIndex;
+      renderAll();
+    }
+
+    function buildQuestionCardHTML(q, displayIdx, total, isListMode = false) {
+      const chosen = state.answers[q.id];
+      const isAnswered = chosen !== undefined;
+      const isCorrect = isAnswered && chosen === q.answer;
+
+      const unitBadgeColors = {
+        1: 'bg-blue-100 text-blue-800 border-blue-200',
+        2: 'bg-purple-100 text-purple-800 border-purple-200',
+        3: 'bg-amber-100 text-amber-800 border-amber-200'
+      };
+
+      const optionsHTML = q.options.map((opt, idx) => {
+        let cls = 'border-slate-200 bg-white text-slate-700 hover:border-indigo-400 hover:bg-indigo-50/40';
+        let badgeCls = 'bg-slate-100 text-slate-600';
+        let icon = '';
+
+        if (isAnswered) {
+          if (idx === q.answer) {
+            cls = 'border-emerald-500 bg-emerald-50 text-emerald-900 ring-1 ring-emerald-500';
+            badgeCls = 'bg-emerald-600 text-white';
+            icon = '<span class="ml-auto text-emerald-600 font-bold text-sm">✓ Correct</span>';
+          } else if (idx === chosen && chosen !== q.answer) {
+            cls = 'border-rose-500 bg-rose-50 text-rose-900 ring-1 ring-rose-500';
+            badgeCls = 'bg-rose-600 text-white';
+            icon = '<span class="ml-auto text-rose-600 font-bold text-sm">✗ Wrong</span>';
+          } else {
+            cls = 'border-slate-200 bg-slate-50 text-slate-400 opacity-75';
+            badgeCls = 'bg-slate-200 text-slate-500';
+          }
+        }
+
+        return `
+          <button
+            type="button"
+            ${isAnswered ? 'disabled' : ''}
+            onclick="handleAnswer(${q.id}, ${idx})"
+            class="option-btn w-full text-left p-3.5 sm:p-4 rounded-xl border-2 flex items-center gap-3 ${cls} ${isAnswered ? 'cursor-default' : 'cursor-pointer'}"
+          >
+            <span class="w-7 h-7 rounded-lg flex items-center justify-center text-xs font-bold shrink-0 ${badgeCls}">
+              ${LABELS[idx]}
+            </span>
+            <span class="text-sm sm:text-base font-medium leading-snug">${opt}</span>
+            ${icon}
+          </button>
+        `;
+      }).join('');
+
+      const explanationHTML = isAnswered ? `
+        <div class="mt-5 p-4 rounded-xl border ${isCorrect ? 'bg-emerald-50/70 border-emerald-200 text-emerald-900' : 'bg-rose-50/70 border-rose-200 text-rose-900'} fade-in">
+          <div class="flex flex-wrap items-center gap-2 text-sm font-bold mb-1">
+            <span>${isCorrect ? 'Spot on!' : 'Not quite right.'}</span>
+            <span class="text-slate-600 font-semibold">Correct Answer: <span class="text-emerald-700">${LABELS[q.answer]} — ${q.options[q.answer]}</span></span>
+          </div>
+          <p class="text-xs sm:text-sm leading-relaxed text-slate-700">${q.exp}</p>
+        </div>
+      ` : '';
+
+      const navFooter = !isListMode ? `
+        <div class="mt-6 pt-5 border-t border-slate-100 flex items-center justify-between gap-3">
+          <button
+            type="button"
+            onclick="prevQuestion()"
+            ${state.currentIndex === 0 ? 'disabled' : ''}
+            class="px-4 py-2.5 rounded-xl text-sm font-semibold border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed transition"
+          >
+            &larr; Previous
+          </button>
+          <span class="text-xs font-semibold text-slate-400">Q ${displayIdx + 1} of ${total}</span>
+          <button
+            type="button"
+            onclick="nextQuestion()"
+            ${state.currentIndex === total - 1 ? 'disabled' : ''}
+            class="px-4 py-2.5 rounded-xl text-sm font-semibold bg-indigo-600 text-white hover:bg-indigo-700 disabled:opacity-40 disabled:cursor-not-allowed shadow-sm transition"
+          >
+            Next &rarr;
+          </button>
+        </div>
+      ` : '';
+
+      return `
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <div class="flex items-center gap-2">
+            <span class="text-xs font-bold px-2.5 py-1 rounded-lg border ${unitBadgeColors[q.unit]}">Unit ${q.unit}</span>
+            <span class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600 border border-slate-200">${q.tag}</span>
+          </div>
+          <span class="text-xs font-bold text-slate-400">#${displayIdx + 1} of ${total}</span>
+        </div>
+        <h3 class="text-base sm:text-lg font-bold text-slate-900 leading-relaxed mb-5">${q.q}</h3>
+        <div class="space-y-3">
+          ${optionsHTML}
+        </div>
+        ${explanationHTML}
+        ${navFooter}
+      `;
+    }
+
+    // =========================================================================
+    // RENDER FUNCTIONS
+    // =========================================================================
+    function renderPractice() {
+      const card = document.getElementById('practice-card');
+      const list = state.filteredQuestions;
+      if (list.length === 0) {
+        card.innerHTML = `<p class="text-slate-500 text-center py-8">No questions found.</p>`;
+        return;
+      }
+      const q = list[state.currentIndex];
+      card.innerHTML = buildQuestionCardHTML(q, state.currentIndex, list.length, false);
+
+      // Render Navigator
+      document.getElementById('nav-summary').textContent = `${state.currentIndex + 1} / ${list.length}`;
+      const grid = document.getElementById('navigator-grid');
+      grid.innerHTML = list.map((item, idx) => {
+        const chosen = state.answers[item.id];
+        let cls = 'bg-slate-100 text-slate-600 border-slate-200 hover:bg-slate-200';
+        if (chosen !== undefined) {
+          cls = chosen === item.answer
+            ? 'bg-emerald-500 text-white border-emerald-600'
+            : 'bg-rose-500 text-white border-rose-600';
+        }
+        const activeRing = idx === state.currentIndex ? 'ring-2 ring-offset-2 ring-indigo-600 font-extrabold' : 'font-semibold';
+        return `
+          <button
+            type="button"
+            onclick="goToQuestion(${idx})"
+            class="nav-grid-btn h-9 rounded-lg text-xs border ${cls} ${activeRing}"
+          >
+            ${idx + 1}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function renderList() {
+      const container = document.getElementById('list-view');
+      const list = state.filteredQuestions;
+      container.innerHTML = list.map((q, idx) => `
+        <article class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6">
+          ${buildQuestionCardHTML(q, idx, list.length, true)}
+        </article>
+      `).join('');
+    }
+
+    function renderAll() {
+      updateStats();
+      const practiceEl = document.getElementById('practice-view');
+      const listEl = document.getElementById('list-view');
+
+      if (state.mode === 'practice') {
+        practiceEl.classList.remove('hidden');
+        listEl.classList.add('hidden');
+        renderPractice();
+      } else {
+        practiceEl.classList.add('hidden');
+        listEl.classList.remove('hidden');
+        renderList();
+      }
+    }
+
+    // Navigation helpers
+    function nextQuestion() {
+      if (state.currentIndex < state.filteredQuestions.length - 1) {
+        state.currentIndex++;
+        renderPractice();
+      }
+    }
+
+    function prevQuestion() {
+      if (state.currentIndex > 0) {
+        state.currentIndex--;
+        renderPractice();
+      }
+    }
+
+    function goToQuestion(idx) {
+      state.currentIndex = idx;
+      renderPractice();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // =========================================================================
+    // EVENT LISTENERS
+    // =========================================================================
+    document.querySelectorAll('.unit-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.unit-btn').forEach(b => {
+          b.className = 'unit-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200';
+        });
+        btn.className = 'unit-btn active-unit px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-indigo-600 text-white shadow-sm';
+        state.unit = btn.dataset.unit;
+        applyFilters();
+      });
+    });
+
+    document.getElementById('mode-practice').addEventListener('click', (e) => {
+      state.mode = 'practice';
+      e.target.className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-white text-indigo-700 shadow-sm';
+      document.getElementById('mode-list').className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900';
+      renderAll();
+    });
+
+    document.getElementById('mode-list').addEventListener('click', (e) => {
+      state.mode = 'list';
+      e.target.className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-white text-indigo-700 shadow-sm';
+      document.getElementById('mode-practice').className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900';
+      renderAll();
+    });
+
+    document.getElementById('toggle-shuffle').addEventListener('change', (e) => {
+      state.shuffle = e.target.checked;
+      applyFilters();
+    });
+
+    // Reset modal
+    const resetModal = document.getElementById('reset-modal');
+    document.getElementById('btn-reset').addEventListener('click', () => {
+      resetModal.classList.remove('hidden');
+      resetModal.classList.add('flex');
+    });
+    document.getElementById('cancel-reset').addEventListener('click', () => {
+      resetModal.classList.add('hidden');
+      resetModal.classList.remove('flex');
+    });
+    document.getElementById('confirm-reset').addEventListener('click', () => {
+      state.answers = {};
+      state.currentIndex = 0;
+      resetModal.classList.add('hidden');
+      resetModal.classList.remove('flex');
+      renderAll();
+    });
+
+    // Initialize app
+    renderAll();
+  </script>
+</body>
+</html>
